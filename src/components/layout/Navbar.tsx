@@ -1,14 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { Sparkles, Calendar, Search, ShieldCheck, MessageCircle, Menu, X, Phone } from 'lucide-react';
+import React, { useState } from 'react';
+import { Leaf, MessageCircle, Search, ShieldCheck } from 'lucide-react';
 import { RESORT_CONFIG } from '../../data/seedData';
 import { generateWhatsAppLink } from '../../lib/whatsapp';
 
 interface NavbarProps {
   onOpenBookingLookup: () => void;
   onOpenAdminModal: () => void;
-  onSelectVillaForBooking?: (villaId?: string) => void;
-  isAdminLoggedIn?: boolean;
-  onOpenAdminPanel?: () => void;
+  onSelectVillaForBooking: () => void;
+  isAdminLoggedIn: boolean;
+  onOpenAdminPanel: () => void;
+  activeView: 'home' | 'details' | 'calendar' | 'booking' | 'admin';
+  setActiveView: (view: 'home' | 'details' | 'calendar' | 'booking' | 'admin') => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -17,205 +19,132 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectVillaForBooking,
   isAdminLoggedIn,
   onOpenAdminPanel,
+  activeView,
+  setActiveView,
 }) => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 30) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const navLinks = [
-    { name: 'Home', href: '#hero' },
-    { name: 'About', href: '#about' },
-    { name: 'Villas & Pricing', href: '#villas' },
-    { name: 'Facilities', href: '#facilities' },
-    { name: 'Gallery', href: '#gallery' },
-    { name: 'Location', href: '#location' },
-  ];
-
-  const quickWhatsAppUrl = generateWhatsAppLink(
+  const whatsappUrl = generateWhatsAppLink(
     RESORT_CONFIG.whatsappNumber,
-    "Hello Le Villa Concierge, I would like to inquire about villa availability and luxury stays."
+    "Hello Green Valley Villa, I would like to inquire about villa booking availability."
   );
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? 'glass-nav py-3 shadow-2xl' : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent py-5'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Logo & Brand Name */}
-          <a href="#hero" className="flex items-center gap-3 text-white group text-decoration-none">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
-              LV
-            </div>
-            <div>
-              <span className="font-extrabold text-2xl tracking-wider text-gradient-gold block leading-none">
-                LE VILLA
-              </span>
-              <span className="text-[10px] uppercase tracking-[0.25em] text-slate-400 font-medium block mt-1">
-                Luxury Eco Resort
-              </span>
-            </div>
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E2E8E4] shadow-sm transition-all">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        {/* Left: Brand Logo with Leaf Icon */}
+        <button
+          onClick={() => setActiveView('home')}
+          className="flex items-center gap-2.5 text-left group border-none bg-transparent cursor-pointer"
+        >
+          <div className="w-10 h-10 rounded-full bg-[#1E5631] text-white flex items-center justify-center shadow-md shadow-[#1E5631]/20">
+            <Leaf className="w-5 h-5 fill-white/20" />
+          </div>
+          <div>
+            <span className="font-serif-heading font-extrabold text-xl text-[#1E5631] block leading-none tracking-tight">
+              Green Valley Villa
+            </span>
+            <span className="text-[10px] uppercase tracking-[0.2em] text-[#5A6E62] font-semibold block mt-1">
+              Nature Resort & Private Stays
+            </span>
+          </div>
+        </button>
+
+        {/* Center: Navigation Links */}
+        <nav className="hidden lg:flex items-center gap-8 text-xs font-semibold text-[#334E3E]">
+          <a
+            href="#home"
+            onClick={() => setActiveView('home')}
+            className={`transition-colors hover:text-[#1E5631] ${activeView === 'home' ? 'text-[#1E5631] font-bold' : ''}`}
+          >
+            Home
+          </a>
+          <a href="#about" onClick={() => setActiveView('home')} className="hover:text-[#1E5631] transition-colors">
+            About
+          </a>
+          <a href="#villas" onClick={() => setActiveView('home')} className="hover:text-[#1E5631] transition-colors">
+            Villas
+          </a>
+          <a href="#gallery" onClick={() => setActiveView('home')} className="hover:text-[#1E5631] transition-colors">
+            Gallery
+          </a>
+          <a href="#location" onClick={() => setActiveView('home')} className="hover:text-[#1E5631] transition-colors">
+            Location
+          </a>
+          <a href="#contact" onClick={() => setActiveView('home')} className="hover:text-[#1E5631] transition-colors">
+            Contact
           </a>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                className="text-sm font-medium text-slate-300 hover:text-amber-400 transition-colors tracking-wide"
-              >
-                {link.name}
-              </a>
-            ))}
-          </nav>
-
-          {/* Right Action Buttons */}
-          <div className="hidden md:flex items-center gap-4">
-            {/* Check Booking Button */}
+          {/* Quick View Switches from User Request Screen Mockup */}
+          <div className="flex items-center gap-1.5 pl-4 border-l border-[#E2E8E4]">
             <button
-              onClick={onOpenBookingLookup}
-              className="btn-outline text-xs px-3.5 py-2 flex items-center gap-2 rounded-full hover:border-emerald-500/50 hover:text-emerald-400"
-              title="Check real-time booking status"
+              onClick={() => setActiveView('details')}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
+                activeView === 'details' ? 'bg-[#1E5631] text-white' : 'bg-[#EAF3EC] text-[#1E5631] hover:bg-[#1E5631] hover:text-white'
+              }`}
             >
-              <Search className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Check My Booking</span>
-            </button>
-
-            {/* Quick WhatsApp Connect */}
-            <a
-              href={quickWhatsAppUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 rounded-full bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-600 hover:text-white transition-all shadow-lg hover:shadow-emerald-500/30"
-              title="Connect on WhatsApp"
-            >
-              <MessageCircle className="w-4 h-4" />
-            </a>
-
-            {/* Book Now Button */}
-            <button
-              onClick={() => onSelectVillaForBooking && onSelectVillaForBooking()}
-              className="btn-gold text-xs px-4 py-2"
-            >
-              <Calendar className="w-3.5 h-3.5" />
-              <span>Book Now</span>
-            </button>
-
-            {/* Admin Access Toggle */}
-            {isAdminLoggedIn ? (
-              <button
-                onClick={onOpenAdminPanel}
-                className="ml-2 px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-300 text-xs font-semibold flex items-center gap-1.5 hover:bg-amber-500/30 animate-pulse"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Admin Dashboard</span>
-              </button>
-            ) : (
-              <button
-                onClick={onOpenAdminModal}
-                className="text-slate-500 hover:text-slate-300 p-2 text-xs transition-colors"
-                title="Admin Login Portal"
-              >
-                <ShieldCheck className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center gap-2">
-            <button
-              onClick={onOpenBookingLookup}
-              className="p-2 text-emerald-400 bg-emerald-950/40 rounded-full border border-emerald-500/30 text-xs flex items-center gap-1"
-            >
-              <Search className="w-3.5 h-3.5" />
+              Villa Detail
             </button>
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 text-slate-300 hover:text-white"
+              onClick={() => setActiveView('calendar')}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
+                activeView === 'calendar' ? 'bg-[#1E5631] text-white' : 'bg-[#EAF3EC] text-[#1E5631] hover:bg-[#1E5631] hover:text-white'
+              }`}
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              Calendar
+            </button>
+            <button
+              onClick={() => setActiveView('booking')}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
+                activeView === 'booking' ? 'bg-[#1E5631] text-white' : 'bg-[#EAF3EC] text-[#1E5631] hover:bg-[#1E5631] hover:text-white'
+              }`}
+            >
+              Booking Form
             </button>
           </div>
+        </nav>
+
+        {/* Right: Book Now button + WhatsApp button + Admin Access */}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onOpenBookingLookup}
+            className="p-2 rounded-xl text-[#1E5631] hover:bg-[#EAF3EC] transition-colors text-xs flex items-center gap-1 font-semibold"
+            title="Check Booking Status"
+          >
+            <Search className="w-4 h-4" />
+            <span className="hidden md:inline">Check Booking</span>
+          </button>
+
+          <button onClick={onSelectVillaForBooking} className="btn-green text-xs font-bold py-2.5 px-5 rounded-xl">
+            Book Now
+          </button>
+
+          {/* Green WhatsApp Circle Icon Button */}
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center hover:scale-105 transition-transform shadow-md shadow-[#25D366]/30 text-decoration-none"
+            title="Chat on WhatsApp"
+          >
+            <MessageCircle className="w-5 h-5 fill-white text-[#25D366]" />
+          </a>
+
+          {/* Admin Toggle */}
+          <button
+            onClick={() => {
+              if (isAdminLoggedIn) onOpenAdminPanel();
+              else onOpenAdminModal();
+            }}
+            className={`p-2 rounded-xl border transition-colors ${
+              isAdminLoggedIn
+                ? 'bg-[#1E5631] text-white border-[#1E5631]'
+                : 'bg-white text-[#5A6E62] border-[#E2E8E4] hover:text-[#1E5631]'
+            }`}
+            title={isAdminLoggedIn ? "Open Admin Control Panel" : "Admin Login"}
+          >
+            <ShieldCheck className="w-4 h-4" />
+          </button>
         </div>
       </div>
-
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden glass-panel border-t border-slate-800 px-6 py-6 mt-3 space-y-4">
-          <nav className="flex flex-col gap-3">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-base font-medium text-slate-200 hover:text-amber-400 py-1"
-              >
-                {link.name}
-              </a>
-            ))}
-          </nav>
-          <div className="pt-4 border-t border-slate-800 flex flex-col gap-3">
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenBookingLookup();
-              }}
-              className="btn-outline w-full justify-center text-sm py-2.5"
-            >
-              <Search className="w-4 h-4 text-emerald-400" />
-              Check My Booking Status
-            </button>
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onSelectVillaForBooking && onSelectVillaForBooking();
-              }}
-              className="btn-gold w-full justify-center text-sm py-2.5"
-            >
-              <Calendar className="w-4 h-4" />
-              Reserve A Villa
-            </button>
-
-            <a
-              href={quickWhatsAppUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-emerald w-full justify-center text-sm py-2.5"
-            >
-              <MessageCircle className="w-4 h-4" />
-              Chat on WhatsApp
-            </a>
-
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                if (isAdminLoggedIn && onOpenAdminPanel) {
-                  onOpenAdminPanel();
-                } else {
-                  onOpenAdminModal();
-                }
-              }}
-              className="w-full text-center text-xs text-slate-400 hover:text-amber-400 py-2 border-t border-slate-800/80 mt-2"
-            >
-              {isAdminLoggedIn ? '⚡ Open Admin Portal' : '🔒 Staff / Admin Portal'}
-            </button>
-          </div>
-        </div>
-      )}
     </header>
   );
 };
