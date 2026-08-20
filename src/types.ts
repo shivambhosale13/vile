@@ -41,6 +41,7 @@ export interface Customer {
   email: string;
   guestsCount: number;
   specialRequests?: string;
+  whatsappOptIn?: boolean;
 }
 
 export interface Booking {
@@ -59,6 +60,19 @@ export interface Booking {
   createdAt: string;
   notes?: string;
   paymentGateway?: string;
+  whatsappOptIn?: boolean;
+}
+
+export interface NotificationLog {
+  id: string | number;
+  bookingId: string;
+  channel: 'whatsapp' | 'sms' | 'email';
+  messageType: 'booking_confirmation' | 'booking_pending_alert';
+  recipientNumber: string;
+  status: 'sent' | 'delivered' | 'failed';
+  metaMessageId?: string;
+  errorMessage?: string;
+  sentAt: string;
 }
 
 export interface ResortConfig {

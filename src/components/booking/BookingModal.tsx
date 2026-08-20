@@ -2,10 +2,8 @@
 
 import React, { useState } from 'react';
 import type { Villa, Booking } from '@/types';
-import { X, MessageCircle, CheckCircle2 } from 'lucide-react';
+import { X, CheckCircle2, Clock, ShieldCheck, MessageCircle } from 'lucide-react';
 import { createBooking } from '@/lib/storage';
-import { RESORT_CONFIG } from '@/data/seedData';
-import { formatWhatsAppBookingMessage, generateWhatsAppLink } from '@/lib/whatsapp';
 
 interface BookingModalProps {
   villa: Villa;
@@ -29,81 +27,106 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [email, setEmail] = useState('');
   const [guestsCount, setGuestsCount] = useState<number>(4);
   const [specialRequests, setSpecialRequests] = useState('');
+  const [whatsappOptIn, setWhatsappOptIn] = useState<boolean>(true);
   const [createdBooking, setCreatedBooking] = useState<Booking | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const checkInDate = initialCheckIn || '2026-06-15';
   const checkOutDate = initialCheckOut || '2026-06-18';
   const totalNights = 3;
   const totalAmount = villa.pricePerNight * totalNights;
 
-  const handleCreateBooking = () => {
-    const guestName = name.trim() || 'Guest';
-    const guestPhone = phone.trim() || '9321923550';
-    const guestEmail = email.trim() || 'guest@example.com';
-
-    const res = createBooking({
-      villaId: villa.id,
-      customer: {
-        name: guestName,
-        phone: guestPhone,
-        email: guestEmail,
-        guestsCount,
-        specialRequests: specialRequests.trim() || undefined,
-      },
-      checkInDate,
-      checkOutDate,
-    });
-
-    if (res.success && res.booking) {
-      setCreatedBooking(res.booking);
-      if (onBookingCreated) onBookingCreated(res.booking);
-      return res.booking;
-    }
-    return null;
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
     if (!name.trim() || !phone.trim() || !email.trim()) {
-      setErrorMsg('Please enter your full name, phone number, and email address.');
+      setErrorMsg('Please enter your full name, Mobile/WhatsApp number, and email address.');
       return;
     }
 
-    const b = handleCreateBooking();
-    if (!b) {
-      setErrorMsg('Failed to create booking.');
+    if (!whatsappOptIn) {
+      setErrorMsg('Please consent to receiving booking updates on WhatsApp to proceed.');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      // Send to Backend API
+      const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          villaId: villa.id,
+          customer: {
+            name: name.trim(),
+            phone: phone.trim(),
+            email: email.trim(),
+            guestsCount,
+            specialRequests: specialRequests.trim() || undefined,
+            whatsappOptIn,
+          },
+          checkInDate,
+          checkOutDate,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success && data.booking) {
+        setCreatedBooking(data.booking);
+        if (onBookingCreated) onBookingCreated(data.booking);
+      } else {
+        // Local fallback
+        const res = createBooking({
+          villaId: villa.id,
+          customer: {
+            name: name.trim(),
+            phone: phone.trim(),
+            email: email.trim(),
+            guestsCount,
+            specialRequests: specialRequests.trim() || undefined,
+            whatsappOptIn,
+          },
+          checkInDate,
+          checkOutDate,
+        });
+
+        if (res.success && res.booking) {
+          setCreatedBooking(res.booking);
+          if (onBookingCreated) onBookingCreated(res.booking);
+        } else {
+          setErrorMsg(res.error || 'Failed to submit booking request.');
+        }
+      }
+    } catch (err) {
+      // Fallback local persistence
+      const res = createBooking({
+        villaId: villa.id,
+        customer: {
+          name: name.trim(),
+          phone: phone.trim(),
+          email: email.trim(),
+          guestsCount,
+          specialRequests: specialRequests.trim() || undefined,
+          whatsappOptIn,
+        },
+        checkInDate,
+        checkOutDate,
+      });
+
+      if (res.success && res.booking) {
+        setCreatedBooking(res.booking);
+        if (onBookingCreated) onBookingCreated(res.booking);
+      } else {
+        setErrorMsg('Network error submitting request.');
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
-
-  const currentBookingForWhatsApp: Booking = createdBooking || {
-    id: 'LV-2026-0814',
-    villaId: villa.id,
-    villaName: villa.name,
-    customer: {
-      name: name.trim() || 'Guest',
-      phone: phone.trim() || '9321923550',
-      email: email.trim() || 'guest@example.com',
-      guestsCount,
-      specialRequests: specialRequests.trim() || undefined,
-    },
-    checkInDate,
-    checkOutDate,
-    totalNights,
-    pricePerNight: villa.pricePerNight,
-    baseAmount: totalAmount,
-    taxAmount: 0,
-    totalAmount,
-    status: 'pending_payment',
-    createdAt: new Date().toISOString(),
-  };
-
-  const whatsappDirectUrl = generateWhatsAppLink(
-    RESORT_CONFIG.whatsappNumber,
-    formatWhatsAppBookingMessage(currentBookingForWhatsApp, 'guest_request')
-  );
 
   const content = (
     <div className="bg-[#0D1F13] rounded-3xl overflow-hidden border border-[#164E27] shadow-2xl text-white">
@@ -120,31 +143,42 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       </div>
 
       {createdBooking ? (
+        /* STEP 1 COMPLETE RESULT: Pending Status Message */
         <div className="p-8 text-center space-y-6">
-          <div className="w-16 h-16 rounded-full bg-[#1E5631]/40 text-emerald-400 flex items-center justify-center mx-auto text-2xl border border-emerald-500/40">
-            <CheckCircle2 className="w-10 h-10" />
+          <div className="w-16 h-16 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto text-2xl border border-amber-500/40">
+            <Clock className="w-9 h-9 animate-spin-slow" />
           </div>
 
           <div>
-            <span className="text-xs text-emerald-400 font-bold uppercase tracking-wider block">
-              Booking Request Submitted
+            <span className="text-xs text-amber-400 font-bold uppercase tracking-wider block">
+              Booking Request Received
             </span>
             <h3 className="text-2xl font-extrabold text-white mt-1">
-              Ref ID: <span className="text-emerald-400">{createdBooking.id}</span>
+              Booking ID: <span className="text-amber-400">{createdBooking.id}</span>
             </h3>
             <p className="text-xs text-slate-300 mt-2 max-w-md mx-auto">
-              Your stay request for <strong>{createdBooking.villaName}</strong> has been registered.
+              We have received your booking request for <strong>{createdBooking.villaName}</strong>. Our team will review availability and confirm your reservation shortly via WhatsApp.
             </p>
           </div>
 
-          <div className="bg-[#122D1C] p-4 rounded-2xl border border-[#164E27] text-left text-xs space-y-2">
+          <div className="bg-[#122D1C] p-5 rounded-2xl border border-[#164E27] text-left text-xs space-y-2.5">
             <div className="flex justify-between">
-              <span className="text-slate-400">Guest:</span>
+              <span className="text-slate-400">Guest Name:</span>
               <strong className="text-white">{createdBooking.customer.name}</strong>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Check-in / Check-out:</span>
-              <strong className="text-white">{createdBooking.checkInDate} to {createdBooking.checkOutDate}</strong>
+              <span className="text-slate-400">Mobile / WhatsApp:</span>
+              <strong className="text-emerald-400">{createdBooking.customer.phone}</strong>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Stay Dates:</span>
+              <strong className="text-white">{createdBooking.checkInDate} → {createdBooking.checkOutDate}</strong>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Current Status:</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-[10px]">
+                PENDING ADMIN CONFIRMATION
+              </span>
             </div>
             <div className="flex justify-between pt-2 border-t border-[#164E27]">
               <span className="text-slate-400">Estimated Total:</span>
@@ -152,28 +186,20 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             </div>
           </div>
 
-          <div className="space-y-3">
-            <a
-              href={whatsappDirectUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-[#25D366] hover:bg-[#1EBE5B] text-white w-full justify-center py-4 text-sm font-extrabold rounded-2xl flex items-center gap-2 text-decoration-none shadow-lg shadow-[#25D366]/30 transition-transform hover:scale-[1.02]"
-            >
-              <MessageCircle className="w-5 h-5 fill-white" />
-              <span>Confirm Booking via WhatsApp Now 💬</span>
-            </a>
-
-            <p className="text-xs text-slate-400 italic">
-              Clicking will open WhatsApp to confirm your stay directly with Le Villa.
+          <div className="bg-[#164E27]/50 p-4 rounded-xl border border-emerald-500/30 text-xs text-slate-200 flex items-center gap-3 text-left">
+            <MessageCircle className="w-6 h-6 text-[#25D366] shrink-0 fill-[#25D366]/20" />
+            <p className="text-[11px] leading-relaxed">
+              Once our administrator confirms your booking, an official WhatsApp message will be sent automatically to <strong className="text-emerald-300">{createdBooking.customer.phone}</strong>.
             </p>
           </div>
         </div>
       ) : (
+        /* STEP 1 INPUT FORM */
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Left 2 Columns: Form Input Fields */}
+            {/* Left 2 Columns: Form Fields */}
             <div className="lg:col-span-2 space-y-4">
-              <h3 className="font-bold text-sm text-white mb-2">Your Details</h3>
+              <h3 className="font-bold text-sm text-white mb-2">Guest & Contact Information</h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
@@ -183,20 +209,22 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Enter your full name"
+                    placeholder="e.g. Rahul Sharma"
                     className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#164E27] focus:border-[#1E5631] focus:outline-none"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-300 block">Phone Number</label>
+                  <label className="text-xs font-semibold text-slate-300 block">
+                    Mobile / WhatsApp Number
+                  </label>
                   <input
                     type="tel"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="Enter your phone number"
-                    className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#164E27] focus:border-[#1E5631] focus:outline-none"
+                    placeholder="+91 XXXXX XXXXX"
+                    className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#164E27] focus:border-[#1E5631] focus:outline-none font-medium"
                   />
                 </div>
               </div>
@@ -209,7 +237,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email"
+                    placeholder="rahul@example.com"
                     className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#164E27] focus:border-[#1E5631] focus:outline-none"
                   />
                 </div>
@@ -231,20 +259,35 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-300 block">Special Request (Optional)</label>
+                <label className="text-xs font-semibold text-slate-300 block">Special Requests (Optional)</label>
                 <textarea
                   rows={2}
                   value={specialRequests}
                   onChange={(e) => setSpecialRequests(e.target.value)}
-                  placeholder="Any special request?"
+                  placeholder="Any specific preferences?"
                   className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#164E27] focus:border-[#1E5631] focus:outline-none resize-none"
                 />
+              </div>
+
+              {/* WhatsApp Permission Checkbox */}
+              <div className="pt-2 border-t border-[#164E27]">
+                <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
+                  <input
+                    type="checkbox"
+                    checked={whatsappOptIn}
+                    onChange={(e) => setWhatsappOptIn(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 rounded text-[#1E5631] focus:ring-[#1E5631] bg-[#122D1C] border-[#164E27]"
+                  />
+                  <span>
+                    <strong>☑ I agree to receive booking updates and confirmations on WhatsApp.</strong>
+                  </span>
+                </label>
               </div>
 
               {errorMsg && <p className="text-xs text-red-400 font-semibold">{errorMsg}</p>}
             </div>
 
-            {/* Right Side Column: Booking Summary Card */}
+            {/* Right Side Column: Summary & Submit */}
             <div className="space-y-4">
               <div className="bg-[#122D1C] p-5 rounded-2xl border border-[#164E27] space-y-4">
                 <h4 className="font-bold text-sm text-white border-b border-[#164E27] pb-3">
@@ -268,38 +311,31 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     <span className="text-slate-400">Guests</span>
                     <strong className="text-white">{guestsCount} Guests</strong>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Nights</span>
-                    <strong className="text-white">3 Nights</strong>
-                  </div>
 
                   <div className="pt-3 border-t border-[#164E27] flex justify-between items-center text-sm font-bold">
-                    <span className="text-white">Total</span>
+                    <span className="text-white">Total Amount</span>
                     <span className="text-emerald-400 text-base font-extrabold">₹{totalAmount.toLocaleString('en-IN')}</span>
                   </div>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <a
-                  href={whatsappDirectUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => {
-                    handleCreateBooking();
-                  }}
-                  className="bg-[#25D366] hover:bg-[#1EBE5B] text-white w-full justify-center py-3.5 text-xs font-extrabold rounded-xl flex items-center gap-2 text-decoration-none shadow-md shadow-[#25D366]/20 transition-transform hover:scale-[1.02]"
-                >
-                  <MessageCircle className="w-4 h-4 fill-white" />
-                  <span>Book Now via WhatsApp 💬</span>
-                </a>
-
                 <button
                   type="submit"
-                  className="w-full bg-[#1E5631] hover:bg-[#164E27] text-white justify-center py-3 text-xs font-bold rounded-xl transition-colors"
+                  disabled={isSubmitting}
+                  className="bg-[#1E5631] hover:bg-[#164E27] text-white w-full justify-center py-3.5 text-xs font-extrabold rounded-xl transition-all shadow-md shadow-[#1E5631]/20 flex items-center gap-2"
                 >
-                  Submit Booking Request
+                  {isSubmitting ? (
+                    <span>Submitting Request...</span>
+                  ) : (
+                    <span>Submit Booking Request</span>
+                  )}
                 </button>
+
+                <p className="text-[11px] text-slate-400 text-center flex items-center justify-center gap-1 mt-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Request received with status = pending</span>
+                </p>
               </div>
             </div>
           </div>

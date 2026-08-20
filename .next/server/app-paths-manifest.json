@@ -1,4 +1,6 @@
 {
+  "/api/admin/confirm-booking/route": "app/api/admin/confirm-booking/route.js",
+  "/api/bookings/route": "app/api/bookings/route.js",
   "/_not-found/page": "app/_not-found/page.js",
   "/page": "app/page.js"
 }
