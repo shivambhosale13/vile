@@ -1,6 +1,6 @@
 {
   "/api/admin/confirm-booking/route": "/api/admin/confirm-booking",
-  "/api/bookings/route": "/api/bookings",
   "/_not-found/page": "/_not-found",
+  "/api/bookings/route": "/api/bookings",
   "/page": "/"
 }

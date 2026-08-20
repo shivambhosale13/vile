@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { format, parseISO } from 'date-fns';
 
 interface AvailabilityCalendarProps {
   villaId: string;
@@ -12,17 +13,41 @@ interface AvailabilityCalendarProps {
 }
 
 export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
-  selectedCheckIn = '2026-06-15',
-  selectedCheckOut = '2026-06-18',
+  selectedCheckIn = '2026-08-25',
+  selectedCheckOut = '2026-08-28',
   onSelectDates,
 }) => {
-  const [currentMonth, setCurrentMonth] = useState('June 2026');
+  const [currentMonth, setCurrentMonth] = useState('August 2026');
+  const [startDay, setStartDay] = useState<number>(25);
+  const [endDay, setEndDay] = useState<number>(28);
 
-  // Days matrix for June 2026
-  const daysInMonth = Array.from({ length: 30 }, (_, i) => i + 1);
+  const daysInMonth = Array.from({ length: 31 }, (_, i) => i + 1);
+  const bookedDates = [10, 11, 12];
 
-  const bookedDates = [16, 17];
-  const selectedRange = [15, 18];
+  const handleDateClick = (day: number) => {
+    if (bookedDates.includes(day)) return;
+
+    if (!startDay || (startDay && endDay)) {
+      setStartDay(day);
+      setEndDay(day + 3 <= 31 ? day + 3 : 31);
+      const inStr = `2026-08-${String(day).padStart(2, '0')}`;
+      const outStr = `2026-08-${String(Math.min(31, day + 3)).padStart(2, '0')}`;
+      onSelectDates(inStr, outStr);
+    } else if (day > startDay) {
+      setEndDay(day);
+      const inStr = `2026-08-${String(startDay).padStart(2, '0')}`;
+      const outStr = `2026-08-${String(day).padStart(2, '0')}`;
+      onSelectDates(inStr, outStr);
+    }
+  };
+
+  const formatDateDisplay = (dateStr: string) => {
+    try {
+      return format(parseISO(dateStr), 'dd MMM yyyy');
+    } catch {
+      return dateStr;
+    }
+  };
 
   return (
     <div className="bg-[#0C1E12] rounded-3xl overflow-hidden border border-[#1C4628] shadow-2xl text-white">
@@ -36,7 +61,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
       <div className="p-6 space-y-6">
         {/* Title & Price Header */}
         <div className="flex items-center justify-between border-b border-[#1C4628] pb-4">
-          <h3 className="font-serif-heading text-xl font-bold text-white">Valley View Villa</h3>
+          <h3 className="font-serif-heading text-xl font-bold text-white">Le Villa Supreme</h3>
           <div className="text-right">
             <span className="text-xl font-extrabold text-emerald-400">₹6,000</span>
             <span className="text-xs text-slate-400"> / night</span>
@@ -46,7 +71,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* Main Calendar View */}
           <div className="lg:col-span-2 space-y-4">
-            {/* Month Nav & Legend */}
+            {/* Month Nav */}
             <div className="flex items-center justify-between">
               <button className="p-1.5 rounded-lg border border-[#1C4628] bg-[#122D1C] text-slate-300 hover:text-white">
                 <ChevronLeft className="w-4 h-4" />
@@ -67,8 +92,9 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
               <div />
               {daysInMonth.map((day) => {
                 const isBooked = bookedDates.includes(day);
-                const isCheckInDay = day === 15;
-                const isCheckOutDay = day === 18;
+                const isCheckInDay = day === startDay;
+                const isCheckOutDay = day === endDay;
+                const isInRange = day > startDay && day < endDay;
 
                 let style = 'bg-[#122D1C] text-slate-200 hover:bg-[#1E5631] cursor-pointer border border-[#1C4628]';
 
@@ -76,16 +102,14 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                   style = 'bg-red-950/50 text-red-400 font-bold border border-red-800/60 cursor-not-allowed';
                 } else if (isCheckInDay || isCheckOutDay) {
                   style = 'bg-[#1E5631] text-white font-bold shadow-md shadow-[#1E5631]/40 scale-105 border border-emerald-400';
-                } else if (day > 15 && day < 18) {
+                } else if (isInRange) {
                   style = 'bg-[#1E5631]/40 text-emerald-300 font-bold border-y border-[#1E5631]';
                 }
 
                 return (
                   <div
                     key={day}
-                    onClick={() => {
-                      if (!isBooked) onSelectDates('2026-06-15', '2026-06-18');
-                    }}
+                    onClick={() => handleDateClick(day)}
                     className={`h-10 rounded-xl flex items-center justify-center font-medium transition-all ${style}`}
                   >
                     {day}
@@ -109,7 +133,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-3.5 h-3.5 rounded-md bg-[#1E5631] inline-block" />
-                <span className="text-emerald-400 font-bold">Selected</span>
+                <span className="text-emerald-400 font-bold">Selected Range</span>
               </div>
             </div>
 
@@ -118,18 +142,13 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
             {/* Selected Summary */}
             <div className="space-y-3 text-xs">
               <div>
-                <span className="text-[10px] uppercase font-bold text-emerald-400 block">Check-in</span>
-                <strong className="text-white text-sm">15 Jun 2026</strong>
+                <span className="text-[10px] uppercase font-bold text-emerald-400 block">Selected Check-in</span>
+                <strong className="text-white text-sm">{formatDateDisplay(selectedCheckIn)}</strong>
               </div>
 
               <div>
-                <span className="text-[10px] uppercase font-bold text-emerald-400 block">Check-out</span>
-                <strong className="text-white text-sm">18 Jun 2026</strong>
-              </div>
-
-              <div className="pt-2 border-t border-[#1C4628] flex justify-between items-center font-bold">
-                <span className="text-slate-400">Total Nights:</span>
-                <span className="text-emerald-400 text-sm">3 Nights</span>
+                <span className="text-[10px] uppercase font-bold text-emerald-400 block">Selected Check-out</span>
+                <strong className="text-white text-sm">{formatDateDisplay(selectedCheckOut)}</strong>
               </div>
             </div>
           </div>
