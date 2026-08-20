@@ -1,77 +1,72 @@
+'use client';
+
 import React, { useState } from 'react';
-import { X, ShieldCheck, KeyRound, AlertCircle } from 'lucide-react';
+import { X, ShieldCheck, Lock, AlertCircle } from 'lucide-react';
 
 interface AdminLoginModalProps {
   onClose: () => void;
   onLoginSuccess: () => void;
 }
 
-export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ onClose, onLoginSuccess }) => {
-  const [pin, setPin] = useState('');
-  const [error, setError] = useState<string | null>(null);
+export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
+  onClose,
+  onLoginSuccess,
+}) => {
+  const [passcode, setPasscode] = useState('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pin.trim() === 'admin123' || pin.trim() === '1234') {
+    if (passcode.trim() === 'admin123') {
       onLoginSuccess();
       onClose();
     } else {
-      setError('Invalid Access Key. (Default Demo Passcode: admin123)');
+      setErrorMsg('Invalid admin passcode. (Demo Passcode: admin123)');
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-      <div className="glass-panel w-full max-w-md rounded-3xl overflow-hidden border border-slate-700 shadow-2xl relative p-6 space-y-6">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-lg font-extrabold text-white">Admin Authentication</h3>
-              <p className="text-xs text-slate-400">Owner & Manager Access Gate</p>
-            </div>
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+      <div className="bg-[#0C1E12] rounded-3xl overflow-hidden border border-[#1C4628] shadow-2xl max-w-sm w-full text-white">
+        <div className="bg-[#1E5631] px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-emerald-300" />
+            <h3 className="font-serif-heading font-bold text-base text-white">Resort Admin Portal</h3>
           </div>
-
-          <button
-            onClick={onClose}
-            className="p-2 rounded-full bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors"
-          >
-            <X className="w-4 h-4" />
+          <button onClick={onClose} className="text-white hover:text-emerald-200">
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300 flex items-center gap-1">
-              <KeyRound className="w-3.5 h-3.5 text-amber-400" /> Enter Passcode / PIN
-            </label>
-            <input
-              type="password"
-              autoFocus
-              value={pin}
-              onChange={(e) => {
-                setPin(e.target.value);
-                setError(null);
-              }}
-              placeholder="Enter passcode (admin123)"
-              className="w-full bg-slate-900 text-white text-sm p-3.5 rounded-2xl border border-slate-800 focus:border-amber-500 focus:outline-none"
-            />
-            <span className="text-[11px] text-slate-500 block pt-1">
-              Demo Access Code: <strong className="text-amber-400">admin123</strong>
-            </span>
+        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+          <div className="text-center space-y-1">
+            <div className="w-12 h-12 rounded-full bg-[#122D1C] border border-[#1C4628] text-emerald-400 flex items-center justify-center mx-auto">
+              <Lock className="w-6 h-6" />
+            </div>
+            <h4 className="font-bold text-sm text-white">Security Verification</h4>
+            <p className="text-[11px] text-slate-400">Enter PIN passcode to manage reservations</p>
           </div>
 
-          {error && (
-            <div className="p-3 rounded-xl bg-red-950/60 border border-red-800 text-red-300 text-xs flex items-center gap-2">
+          <div className="space-y-1">
+            <input
+              type="password"
+              value={passcode}
+              onChange={(e) => setPasscode(e.target.value)}
+              placeholder="Enter passcode (Demo: admin123)"
+              className="w-full bg-[#122D1C] text-white text-xs p-3.5 rounded-xl border border-[#1C4628] focus:border-[#1E5631] focus:outline-none text-center font-bold tracking-widest"
+              autoFocus
+            />
+          </div>
+
+          {errorMsg && (
+            <div className="flex items-center gap-1.5 text-xs text-red-400 bg-red-950/30 p-2.5 rounded-xl border border-red-800/40">
               <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{error}</span>
+              <span>{errorMsg}</span>
             </div>
           )}
 
-          <button type="submit" className="btn-gold w-full justify-center py-3.5 text-xs font-extrabold rounded-2xl">
-            Authenticate & Access Dashboard ⚡
+          <button type="submit" className="btn-[#1E5631] w-full py-3.5 text-xs font-bold rounded-xl">
+            Authenticate & Open Portal
           </button>
         </form>
       </div>

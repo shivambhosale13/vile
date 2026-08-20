@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -16,30 +18,28 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
 }) => {
   const [currentMonth, setCurrentMonth] = useState('June 2026');
 
-  // Days matrix for June 2026 (matching June 2024 in mockup)
-  // Booked dates: 16, 17, 18 (or 17, 18, 19)
-  // Selected dates: 15, 18 (Check-in 15 Jun, Check-out 18 Jun)
+  // Days matrix for June 2026
   const daysInMonth = Array.from({ length: 30 }, (_, i) => i + 1);
 
   const bookedDates = [16, 17];
   const selectedRange = [15, 18];
 
   return (
-    <div className="bg-white rounded-3xl overflow-hidden border border-[#E2E8E4] shadow-xl text-[#1C2E24]">
+    <div className="bg-[#0C1E12] rounded-3xl overflow-hidden border border-[#1C4628] shadow-2xl text-white">
       {/* Top Header Badge */}
-      <div className="bg-[#1E5631] px-6 py-3 text-white flex items-center justify-between">
-        <span className="font-bold text-xs uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full">
+      <div className="bg-[#1E5631] px-6 py-3.5 text-white flex items-center justify-between">
+        <span className="font-bold text-xs uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full text-white">
           AVAILABILITY CALENDAR
         </span>
       </div>
 
       <div className="p-6 space-y-6">
         {/* Title & Price Header */}
-        <div className="flex items-center justify-between border-b border-[#E2E8E4] pb-4">
-          <h3 className="font-serif-heading text-xl font-bold text-[#1C2E24]">Valley View Villa</h3>
+        <div className="flex items-center justify-between border-b border-[#1C4628] pb-4">
+          <h3 className="font-serif-heading text-xl font-bold text-white">Valley View Villa</h3>
           <div className="text-right">
-            <span className="text-lg font-extrabold text-[#1E5631]">₹6,000</span>
-            <span className="text-xs text-[#5A6E62]"> / night</span>
+            <span className="text-xl font-extrabold text-emerald-400">₹6,000</span>
+            <span className="text-xs text-slate-400"> / night</span>
           </div>
         </div>
 
@@ -48,38 +48,36 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
           <div className="lg:col-span-2 space-y-4">
             {/* Month Nav & Legend */}
             <div className="flex items-center justify-between">
-              <button className="p-1.5 rounded-lg border border-[#E2E8E4] text-[#5A6E62] hover:bg-[#F8FAF8]">
+              <button className="p-1.5 rounded-lg border border-[#1C4628] bg-[#122D1C] text-slate-300 hover:text-white">
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <h4 className="font-bold text-sm text-[#1C2E24]">{currentMonth}</h4>
-              <button className="p-1.5 rounded-lg border border-[#E2E8E4] text-[#5A6E62] hover:bg-[#F8FAF8]">
+              <h4 className="font-bold text-sm text-white">{currentMonth}</h4>
+              <button className="p-1.5 rounded-lg border border-[#1C4628] bg-[#122D1C] text-slate-300 hover:text-white">
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
 
             {/* Weekdays */}
-            <div className="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-[#5A6E62] uppercase">
+            <div className="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-emerald-400 uppercase">
               <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
             </div>
 
             {/* Matrix */}
             <div className="grid grid-cols-7 gap-2 text-center text-xs">
-              {/* Blank offset for Monday start */}
               <div />
               {daysInMonth.map((day) => {
                 const isBooked = bookedDates.includes(day);
-                const isSelected = selectedRange.includes(day) || (day > 15 && day < 18);
                 const isCheckInDay = day === 15;
                 const isCheckOutDay = day === 18;
 
-                let style = 'bg-[#F8FAF8] text-[#1C2E24] hover:bg-[#EAF3EC] cursor-pointer';
+                let style = 'bg-[#122D1C] text-slate-200 hover:bg-[#1E5631] cursor-pointer border border-[#1C4628]';
 
                 if (isBooked) {
-                  style = 'bg-red-100 text-red-600 font-bold border border-red-200 cursor-not-allowed';
-                } else if (isCheckInDay || isCheckOutDay || day === 18) {
-                  style = 'bg-[#1E5631] text-white font-bold shadow-md shadow-[#1E5631]/20 scale-105';
+                  style = 'bg-red-950/50 text-red-400 font-bold border border-red-800/60 cursor-not-allowed';
+                } else if (isCheckInDay || isCheckOutDay) {
+                  style = 'bg-[#1E5631] text-white font-bold shadow-md shadow-[#1E5631]/40 scale-105 border border-emerald-400';
                 } else if (day > 15 && day < 18) {
-                  style = 'bg-[#EAF3EC] text-[#1E5631] font-bold border-y border-[#1E5631]/30';
+                  style = 'bg-[#1E5631]/40 text-emerald-300 font-bold border-y border-[#1E5631]';
                 }
 
                 return (
@@ -98,40 +96,40 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
           </div>
 
           {/* Right Legend & Summary Card */}
-          <div className="space-y-4 bg-[#F8FAF8] p-5 rounded-2xl border border-[#E2E8E4]">
+          <div className="space-y-4 bg-[#122D1C] p-5 rounded-2xl border border-[#1C4628]">
             {/* Color Legend */}
             <div className="space-y-2 text-xs">
               <div className="flex items-center gap-2">
-                <span className="w-3.5 h-3.5 rounded-md bg-[#F8FAF8] border border-[#E2E8E4] inline-block" />
-                <span className="text-[#5A6E62]">Available</span>
+                <span className="w-3.5 h-3.5 rounded-md bg-[#122D1C] border border-[#1C4628] inline-block" />
+                <span className="text-slate-300">Available</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-3.5 h-3.5 rounded-md bg-red-200 border border-red-300 inline-block" />
-                <span className="text-red-700 font-medium">Booked</span>
+                <span className="w-3.5 h-3.5 rounded-md bg-red-950/60 border border-red-800 inline-block" />
+                <span className="text-red-400 font-medium">Booked</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-3.5 h-3.5 rounded-md bg-[#1E5631] inline-block" />
-                <span className="text-[#1E5631] font-bold">Selected</span>
+                <span className="text-emerald-400 font-bold">Selected</span>
               </div>
             </div>
 
-            <hr className="border-[#E2E8E4]" />
+            <hr className="border-[#1C4628]" />
 
             {/* Selected Summary */}
             <div className="space-y-3 text-xs">
               <div>
-                <span className="text-[10px] uppercase font-bold text-[#5A6E62] block">Check-in</span>
-                <strong className="text-[#1C2E24] text-sm">15 Jun 2026</strong>
+                <span className="text-[10px] uppercase font-bold text-emerald-400 block">Check-in</span>
+                <strong className="text-white text-sm">15 Jun 2026</strong>
               </div>
 
               <div>
-                <span className="text-[10px] uppercase font-bold text-[#5A6E62] block">Check-out</span>
-                <strong className="text-[#1C2E24] text-sm">18 Jun 2026</strong>
+                <span className="text-[10px] uppercase font-bold text-emerald-400 block">Check-out</span>
+                <strong className="text-white text-sm">18 Jun 2026</strong>
               </div>
 
-              <div className="pt-2 border-t border-[#E2E8E4] flex justify-between items-center font-bold">
-                <span className="text-[#5A6E62]">Total Nights:</span>
-                <span className="text-[#1E5631] text-sm">3 Nights</span>
+              <div className="pt-2 border-t border-[#1C4628] flex justify-between items-center font-bold">
+                <span className="text-slate-400">Total Nights:</span>
+                <span className="text-emerald-400 text-sm">3 Nights</span>
               </div>
             </div>
           </div>

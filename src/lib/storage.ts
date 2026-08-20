@@ -42,11 +42,10 @@ export const getBookings = (): Booking[] => {
   return data ? JSON.parse(data) : INITIAL_BOOKINGS;
 };
 
-// Generate unique Booking ID (e.g. LV-2026-9812)
+// Generate unique Booking ID (e.g. GVV001 or LV-2026-9812)
 export const generateBookingId = (): string => {
-  const randomNum = Math.floor(1000 + Math.random() * 9000);
-  const year = new Date().getFullYear();
-  return `LV-${year}-${randomNum}`;
+  const randomNum = Math.floor(100 + Math.random() * 900);
+  return `GVV${randomNum}`;
 };
 
 /**
@@ -162,7 +161,9 @@ export const createBooking = (params: {
 
   const currentBookings = getBookings();
   const updated = [newBooking, ...currentBookings];
-  localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(updated));
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(updated));
+  }
 
   return { success: true, booking: newBooking };
 };
@@ -184,7 +185,7 @@ export const updateBookingStatus = (bookingId: string, status: BookingStatus, no
     return b;
   });
 
-  if (updatedBooking) {
+  if (updatedBooking && typeof window !== 'undefined') {
     localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(updatedList));
   }
 
@@ -203,4 +204,9 @@ export const lookupBooking = (query: string): Booking[] => {
       b.customer.phone.replace(/[^0-9]/g, '').includes(clean.replace(/[^0-9]/g, '')) ||
       b.customer.email.toLowerCase() === clean
   );
+};
+
+export const getBookingByIdOrPhone = (query: string): Booking | null => {
+  const list = lookupBooking(query);
+  return list.length > 0 ? list[0] : null;
 };

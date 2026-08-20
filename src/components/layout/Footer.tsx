@@ -1,7 +1,9 @@
+'use client';
+
 import React from 'react';
 import { Leaf, Phone, Mail, MapPin, MessageCircle, Heart, ShieldCheck } from 'lucide-react';
-import { RESORT_CONFIG } from '../../data/seedData';
-import { generateWhatsAppLink } from '../../lib/whatsapp';
+import { RESORT_CONFIG } from '@/data/seedData';
+import { generateWhatsAppLink } from '@/lib/whatsapp';
 
 interface FooterProps {
   onOpenBookingLookup: () => void;
@@ -11,13 +13,13 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ onOpenBookingLookup, onOpenAdminModal }) => {
   const whatsappUrl = generateWhatsAppLink(
     RESORT_CONFIG.whatsappNumber,
-    "Hello Green Valley Villa, I would like to inquire about villa booking."
+    'Hello Green Valley Villa, I would like to inquire about villa booking.'
   );
 
   return (
-    <footer className="bg-[#111C14] text-[#8A9E92] text-xs pt-16 pb-12 border-t border-[#1E5631]/20">
+    <footer className="bg-[#050D07] text-[#8A9E92] text-xs pt-16 pb-12 border-t border-[#1C4628]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-[#2D6A4F]/20">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-[#1C4628]">
           {/* Brand Col */}
           <div className="space-y-4">
             <div className="flex items-center gap-2.5">
@@ -48,7 +50,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBookingLookup, onOpenAdmin
           {/* Contact Us */}
           <div className="space-y-3">
             <h4 className="text-sm font-bold text-white uppercase tracking-wider">Contact Us</h4>
-            <div className="space-y-2">
+            <div className="space-y-2 text-slate-300">
               <p className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>{RESORT_CONFIG.phone}</span>
@@ -79,7 +81,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBookingLookup, onOpenAdmin
               </a>
               <button
                 onClick={onOpenAdminModal}
-                className="p-2 rounded-full bg-[#164E27] text-emerald-300 hover:bg-[#1E5631] transition-colors"
+                className="p-2 rounded-full bg-[#122D1C] border border-[#1C4628] text-emerald-400 hover:bg-[#1E5631] hover:text-white transition-colors"
                 title="Admin Control Panel"
               >
                 <ShieldCheck className="w-5 h-5" />
