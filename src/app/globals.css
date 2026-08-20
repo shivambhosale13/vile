@@ -8,8 +8,8 @@
 }
 
 body {
-  background-color: #08140B;
-  color: #F8FAF8;
+  background-color: #F8FAF8;
+  color: #1C2E24;
   font-family: var(--font-jakarta), sans-serif;
   overflow-x: hidden;
   line-height: 1.6;
@@ -19,40 +19,50 @@ body {
   font-family: var(--font-playfair), Georgia, serif;
 }
 
-/* Glassmorphism Luxury Utilities */
-.glass-card {
-  background: rgba(18, 45, 28, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(234, 245, 236, 0.12);
-  border-radius: 1.25rem;
-}
-
-.glass-card-light {
-  background: #FFFFFF;
-  border: 1px solid #E2E8E4;
-  border-radius: 1.25rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
-}
-
-.btn-[#1E5631] {
+/* White and Forest Green Premium Theme Utilities */
+.btn-green {
   background: linear-gradient(135deg, #1E5631 0%, #164E27 100%);
   color: #FFFFFF;
   font-weight: 700;
   border-radius: 0.75rem;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 15px rgba(30, 86, 49, 0.3);
+  box-shadow: 0 4px 15px rgba(30, 86, 49, 0.25);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.btn-[#1E5631]:hover {
+.btn-green:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(30, 86, 49, 0.45);
+  box-shadow: 0 8px 25px rgba(30, 86, 49, 0.4);
 }
 
-.gold-gradient-text {
-  background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA820A 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.btn-outline-green {
+  background: transparent;
+  color: #1E5631;
+  border: 1.5px solid #1E5631;
+  font-weight: 700;
+  border-radius: 0.75rem;
+  transition: all 0.25s ease;
+}
+
+.btn-outline-green:hover {
+  background: #1E5631;
+  color: #FFFFFF;
+}
+
+.card-white {
+  background: #FFFFFF;
+  border: 1px solid #E2E8E4;
+  border-radius: 1.5rem;
+  box-shadow: 0 10px 30px rgba(30, 86, 49, 0.05);
+}
+
+.card-dark-green {
+  background: #0D1F13;
+  color: #FFFFFF;
+  border: 1px solid #164E27;
+  border-radius: 1.5rem;
 }
 
 /* Custom Scrollbar */
@@ -60,12 +70,12 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #08140B;
+  background: #F8FAF8;
 }
 ::-webkit-scrollbar-thumb {
-  background: #163823;
+  background: #C2D4C7;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2E7D46;
+  background: #1E5631;
 }

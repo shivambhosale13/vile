@@ -1,56 +1,68 @@
-import type { Booking } from '../types';
 import { RESORT_CONFIG } from '../data/seedData';
-import { format } from 'date-fns';
+import type { Booking } from '../types';
 
-export function formatWhatsAppBookingMessage(
+/**
+ * Encodes text properly for WhatsApp web/app intent
+ */
+export const encodeWhatsAppMessage = (text: string): string => {
+  return encodeURIComponent(text);
+};
+
+/**
+ * Builds the full https://wa.me/ or https://api.whatsapp.com/send URL
+ */
+export const generateWhatsAppLink = (phoneDigits: string, message: string): string => {
+  // Strip non-numeric characters
+  const cleanPhone = phoneDigits.replace(/[^0-9]/g, '');
+  const finalPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+  const encodedText = encodeWhatsAppMessage(message);
+  return `https://api.whatsapp.com/send?phone=${finalPhone}&text=${encodedText}`;
+};
+
+/**
+ * Format a WhatsApp message payload for guest reservation submission
+ */
+export const formatWhatsAppBookingMessage = (
   booking: Booking,
-  type: 'guest_request' | 'confirmation' | 'cancellation' = 'guest_request'
-): string {
-  const checkInFormatted = format(new Date(booking.checkInDate), 'dd MMM yyyy');
-  const checkOutFormatted = format(new Date(booking.checkOutDate), 'dd MMM yyyy');
+  type: 'guest_request' | 'confirmation' | 'inquiry'
+): string => {
+  if (type === 'guest_request') {
+    return `*NEW BOOKING REQUEST - LE VILLA* 🌿
 
-  if (type === 'confirmation') {
-    return (
-      `*✅ BOOKING CONFIRMED - ${RESORT_CONFIG.name.toUpperCase()}*\n\n` +
-      `Dear ${booking.customer.name},\n` +
-      `We are delighted to confirm your luxury stay reservation!\n\n` +
-      `*Booking ID:* ${booking.id}\n` +
-      `*Villa Reserved:* ${booking.villaName}\n` +
-      `*Check-in:* ${checkInFormatted} (${RESORT_CONFIG.checkInTime})\n` +
-      `*Check-out:* ${checkOutFormatted} (${RESORT_CONFIG.checkOutTime})\n` +
-      `*Guests:* ${booking.customer.guestsCount} Guests\n` +
-      `*Total Nights:* ${booking.totalNights} Night(s)\n` +
-      `*Total Amount:* ₹${booking.totalAmount.toLocaleString('en-IN')}\n\n` +
-      `📍 *Location:* ${RESORT_CONFIG.address}\n` +
-      `📞 *Helpdesk:* ${RESORT_CONFIG.phone}\n\n` +
-      `We look forward to welcoming you to the lap of nature!`
-    );
+*Booking ID:* ${booking.id}
+*Villa:* ${booking.villaName}
+*Guest Name:* ${booking.customer.name}
+*Mobile:* ${booking.customer.phone}
+*Email:* ${booking.customer.email}
+
+*Check-in:* ${booking.checkInDate} (${RESORT_CONFIG.checkInTime})
+*Check-out:* ${booking.checkOutDate} (${RESORT_CONFIG.checkOutTime})
+*Nights:* ${booking.totalNights} Night(s)
+*Guests:* ${booking.customer.guestsCount} Guest(s)
+
+*Estimated Amount:* ₹${booking.totalAmount.toLocaleString('en-IN')}
+${booking.customer.specialRequests ? `*Special Request:* ${booking.customer.specialRequests}\n` : ''}
+Please confirm availability and send payment instructions. Thank you!`;
   }
 
-  // Default: Guest Request payload sent to resort manager
-  return (
-    `*🌿 NEW BOOKING REQUEST - ${RESORT_CONFIG.name.toUpperCase()}*\n\n` +
-    `*Booking Ref:* ${booking.id}\n` +
-    `*Villa:* ${booking.villaName}\n` +
-    `*Check-in:* ${checkInFormatted} (${RESORT_CONFIG.checkInTime})\n` +
-    `*Check-out:* ${checkOutFormatted} (${RESORT_CONFIG.checkOutTime})\n` +
-    `*Stay Duration:* ${booking.totalNights} Night(s)\n` +
-    `*Guests:* ${booking.customer.guestsCount} Person(s)\n\n` +
-    `*Guest Details:*\n` +
-    `• Name: ${booking.customer.name}\n` +
-    `• Mobile: ${booking.customer.phone}\n` +
-    `• Email: ${booking.customer.email}\n` +
-    (booking.customer.specialRequests ? `• Note: ${booking.customer.specialRequests}\n` : '') +
-    `\n` +
-    `*Total Estimated Amount:* ₹${booking.totalAmount.toLocaleString('en-IN')}\n` +
-    `*Status:* 🟡 PENDING WHATSAPP CONFIRMATION\n\n` +
-    `Please confirm date availability and send check-in instructions.`
-  );
-}
+  if (type === 'confirmation') {
+    return `*BOOKING CONFIRMATION - LE VILLA* 🏡
 
-export function generateWhatsAppLink(phoneNumber: string, message: string): string {
-  const cleanedPhone = phoneNumber.replace(/[^0-9]/g, '');
-  const targetPhone = cleanedPhone.length === 10 ? `91${cleanedPhone}` : cleanedPhone;
-  const encodedMessage = encodeURIComponent(message);
-  return `https://wa.me/${targetPhone}?text=${encodedMessage}`;
-}
+Dear ${booking.customer.name},
+
+Your reservation at *Le Villa* has been *CONFIRMED*!
+
+*Booking ID:* ${booking.id}
+*Villa:* ${booking.villaName}
+*Dates:* ${booking.checkInDate} to ${booking.checkOutDate} (${booking.totalNights} Nights)
+*Guests:* ${booking.customer.guestsCount} Guests
+*Total Amount:* ₹${booking.totalAmount.toLocaleString('en-IN')}
+
+*Location:* ${RESORT_CONFIG.address}
+*Contact:* ${RESORT_CONFIG.phone}
+
+We look forward to hosting you! 🌿`;
+  }
+
+  return `Hello Le Villa, I would like to inquire about villa booking availability.`;
+};

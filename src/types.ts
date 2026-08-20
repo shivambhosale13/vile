@@ -10,28 +10,29 @@ export type BookingStatus =
 export interface VillaImage {
   id: string;
   url: string;
-  caption: string;
-  sortOrder: number;
+  caption?: string;
+  sortOrder?: number;
 }
 
 export interface Villa {
   id: string;
   name: string;
-  tagline: string;
+  tagline?: string;
   description: string;
   pricePerNight: number;
   maxGuests: number;
   bedrooms: number;
   bathrooms: number;
-  sizeSqFt: number;
-  hasPrivatePool: boolean;
-  status: 'active' | 'maintenance' | 'inactive';
+  sizeSqFt?: number;
+  hasPrivatePool?: boolean;
+  status?: 'active' | 'maintenance' | 'inactive';
   facilities: string[];
-  rules: string[];
+  rules?: string[];
   images: VillaImage[];
   featuredImage: string;
-  checkInTime: string;
-  checkOutTime: string;
+  checkInTime?: string;
+  checkOutTime?: string;
+  isPopular?: boolean;
 }
 
 export interface Customer {
@@ -43,7 +44,7 @@ export interface Customer {
 }
 
 export interface Booking {
-  id: string; // e.g. LV-2026-0814
+  id: string; // e.g. LV001
   villaId: string;
   villaName: string;
   customer: Customer;
@@ -57,7 +58,20 @@ export interface Booking {
   status: BookingStatus;
   createdAt: string;
   notes?: string;
-  paymentGateway?: 'WhatsApp Manual' | 'Razorpay (Simulated)';
+  paymentGateway?: string;
+}
+
+export interface ResortConfig {
+  name: string;
+  tagline: string;
+  phone: string;
+  whatsappNumber: string;
+  email: string;
+  address: string;
+  currency: string;
+  taxPercentage: number;
+  checkInTime: string;
+  checkOutTime: string;
 }
 
 export interface DateAvailability {

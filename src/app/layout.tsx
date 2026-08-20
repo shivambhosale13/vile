@@ -15,8 +15,8 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Green Valley Villa | Premium Luxury Nature Resort & Booking',
-  description: 'Relax. Refresh. Reconnect at Green Valley Villa. Experience the beauty of nature with luxury, comfort, and privacy.',
+  title: 'Le Villa | Luxury Nature Resort & Booking',
+  description: 'Relax. Refresh. Reconnect at Le Villa. Experience the beauty of nature with luxury, comfort, and private stays.',
 };
 
 export default function RootLayout({
@@ -26,7 +26,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${playfair.variable} ${jakarta.variable}`}>
-      <body className="bg-[#08140B] text-[#F8FAF8] antialiased selection:bg-[#1E5631] selection:text-white">
+      <body className="bg-[#F8FAF8] text-[#1C2E24] antialiased selection:bg-[#1E5631] selection:text-white">
         {children}
       </body>
     </html>

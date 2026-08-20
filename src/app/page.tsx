@@ -17,7 +17,7 @@ import { BookingLookupModal } from '@/components/booking/BookingLookupModal';
 import { AdminLoginModal } from '@/components/admin/AdminLoginModal';
 import { AdminDashboard } from '@/components/admin/AdminDashboard';
 import { getVillas, initializeStorage } from '@/lib/storage';
-import type { Villa, Booking } from '@/types';
+import type { Villa } from '@/types';
 import { LayoutGrid, Monitor, Sparkles } from 'lucide-react';
 
 export default function HomePage() {
@@ -65,13 +65,13 @@ export default function HomePage() {
   const currentVilla = selectedVillaForBooking || villas[0];
 
   return (
-    <div className="min-h-screen bg-[#08140B] text-[#F8FAF8] selection:bg-[#1E5631] selection:text-white font-sans">
+    <div className="min-h-screen bg-[#F8FAF8] text-[#1C2E24] selection:bg-[#1E5631] selection:text-white font-sans">
       {/* Top Next.js Premium Showcase Switcher */}
-      <div className="bg-[#091C0E] border-b border-[#1A4526] text-xs px-4 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 z-50 relative">
-        <div className="flex items-center gap-2 text-emerald-400">
-          <Sparkles className="w-4 h-4 text-emerald-400 animate-pulse" />
+      <div className="bg-[#1E5631] text-white text-xs px-4 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 z-50 relative shadow-md">
+        <div className="flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-emerald-300 animate-pulse" />
           <span className="font-bold tracking-wide">
-            Green Valley Villa — Next.js 15 App Router Ultra-Luxury Architecture
+            Le Villa — WhatsApp Reservations (+91 9321923550) — Next.js 15
           </span>
         </div>
 
@@ -80,8 +80,8 @@ export default function HomePage() {
             onClick={() => setActiveView('full-showcase')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
               activeView === 'full-showcase'
-                ? 'bg-[#1E5631] text-white shadow-md shadow-[#1E5631]/40'
-                : 'bg-[#122D1C] text-emerald-200 hover:bg-[#1A4526]'
+                ? 'bg-white text-[#1E5631] shadow-md'
+                : 'bg-white/10 text-white hover:bg-white/20'
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
@@ -92,8 +92,8 @@ export default function HomePage() {
             onClick={() => setActiveView('home')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
               activeView === 'home'
-                ? 'bg-[#1E5631] text-white shadow-md shadow-[#1E5631]/40'
-                : 'bg-[#122D1C] text-emerald-200 hover:bg-[#1A4526]'
+                ? 'bg-white text-[#1E5631] shadow-md'
+                : 'bg-white/10 text-white hover:bg-white/20'
             }`}
           >
             <Monitor className="w-3.5 h-3.5" />
@@ -118,7 +118,7 @@ export default function HomePage() {
         <div className="max-w-[1550px] mx-auto p-4 sm:p-6 lg:p-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* LEFT COLUMN: Homepage Layout */}
-            <div className="lg:col-span-7 space-y-12 bg-[#0C1E12] p-4 sm:p-6 rounded-[2.5rem] border border-[#1C4628] shadow-2xl">
+            <div className="lg:col-span-7 space-y-12 bg-white p-4 sm:p-6 rounded-[2.5rem] border border-[#E2E8E4] shadow-xl">
               <HeroSection
                 villas={villas}
                 onExploreVillas={() => {
@@ -143,7 +143,7 @@ export default function HomePage() {
               />
             </div>
 
-            {/* RIGHT COLUMN: Interactive UI Screens Showcase */}
+            {/* RIGHT COLUMN: Dedicated UI/UX Screens Stack */}
             <div className="lg:col-span-5 space-y-8 sticky top-24">
               {/* 1. Villa Detail Page Screen */}
               {currentVilla && (
@@ -160,7 +160,7 @@ export default function HomePage() {
 
               {/* 2. Availability Calendar Screen */}
               <AvailabilityCalendar
-                villaId={currentVilla?.id || 'gvv-valley-view'}
+                villaId={currentVilla?.id || 'levilla-supreme'}
                 selectedCheckIn={bookingCheckIn}
                 selectedCheckOut={bookingCheckOut}
                 onSelectDates={(inD, outD) => {
@@ -235,7 +235,7 @@ export default function HomePage() {
           {activeView === 'calendar' && (
             <div className="max-w-4xl mx-auto p-6">
               <AvailabilityCalendar
-                villaId={currentVilla?.id || 'gvv-valley-view'}
+                villaId={currentVilla?.id || 'levilla-supreme'}
                 selectedCheckIn={bookingCheckIn}
                 selectedCheckOut={bookingCheckOut}
                 onSelectDates={(inD, outD) => {
