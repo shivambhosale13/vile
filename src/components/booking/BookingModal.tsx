@@ -37,21 +37,17 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const totalNights = 3;
   const totalAmount = villa.pricePerNight * totalNights;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg(null);
-
-    if (!name.trim() || !phone.trim() || !email.trim()) {
-      setErrorMsg('Please enter your full name, phone number, and email address.');
-      return;
-    }
+  const handleCreateBooking = () => {
+    const guestName = name.trim() || 'Guest';
+    const guestPhone = phone.trim() || '9321923550';
+    const guestEmail = email.trim() || 'guest@example.com';
 
     const res = createBooking({
       villaId: villa.id,
       customer: {
-        name: name.trim(),
-        phone: phone.trim(),
-        email: email.trim(),
+        name: guestName,
+        phone: guestPhone,
+        email: guestEmail,
         guestsCount,
         specialRequests: specialRequests.trim() || undefined,
       },
@@ -62,13 +58,55 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     if (res.success && res.booking) {
       setCreatedBooking(res.booking);
       if (onBookingCreated) onBookingCreated(res.booking);
-    } else {
-      setErrorMsg(res.error || 'Failed to process booking request.');
+      return res.booking;
+    }
+    return null;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    if (!name.trim() || !phone.trim() || !email.trim()) {
+      setErrorMsg('Please enter your full name, phone number, and email address.');
+      return;
+    }
+
+    const b = handleCreateBooking();
+    if (!b) {
+      setErrorMsg('Failed to create booking.');
     }
   };
 
+  const currentBookingForWhatsApp: Booking = createdBooking || {
+    id: 'LV-2026-0814',
+    villaId: villa.id,
+    villaName: villa.name,
+    customer: {
+      name: name.trim() || 'Guest',
+      phone: phone.trim() || '9321923550',
+      email: email.trim() || 'guest@example.com',
+      guestsCount,
+      specialRequests: specialRequests.trim() || undefined,
+    },
+    checkInDate,
+    checkOutDate,
+    totalNights,
+    pricePerNight: villa.pricePerNight,
+    baseAmount: totalAmount,
+    taxAmount: 0,
+    totalAmount,
+    status: 'pending_payment',
+    createdAt: new Date().toISOString(),
+  };
+
+  const whatsappDirectUrl = generateWhatsAppLink(
+    RESORT_CONFIG.whatsappNumber,
+    formatWhatsAppBookingMessage(currentBookingForWhatsApp, 'guest_request')
+  );
+
   const content = (
-    <div className="bg-[#0C1E12] rounded-3xl overflow-hidden border border-[#1C4628] shadow-2xl text-white">
+    <div className="bg-[#0D1F13] rounded-3xl overflow-hidden border border-[#164E27] shadow-2xl text-white">
       {/* Top Header Badge */}
       <div className="bg-[#1E5631] px-6 py-3.5 text-white flex items-center justify-between">
         <span className="font-bold text-xs uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full text-white">
@@ -99,7 +137,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             </p>
           </div>
 
-          <div className="bg-[#122D1C] p-4 rounded-2xl border border-[#1C4628] text-left text-xs space-y-2">
+          <div className="bg-[#122D1C] p-4 rounded-2xl border border-[#164E27] text-left text-xs space-y-2">
             <div className="flex justify-between">
               <span className="text-slate-400">Guest:</span>
               <strong className="text-white">{createdBooking.customer.name}</strong>
@@ -108,7 +146,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <span className="text-slate-400">Check-in / Check-out:</span>
               <strong className="text-white">{createdBooking.checkInDate} to {createdBooking.checkOutDate}</strong>
             </div>
-            <div className="flex justify-between pt-2 border-t border-[#1C4628]">
+            <div className="flex justify-between pt-2 border-t border-[#164E27]">
               <span className="text-slate-400">Estimated Total:</span>
               <strong className="text-emerald-400 font-extrabold text-sm">₹{createdBooking.totalAmount.toLocaleString('en-IN')}</strong>
             </div>
@@ -116,20 +154,17 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
           <div className="space-y-3">
             <a
-              href={generateWhatsAppLink(
-                RESORT_CONFIG.whatsappNumber,
-                formatWhatsAppBookingMessage(createdBooking, 'guest_request')
-              )}
+              href={whatsappDirectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-[#1E5631] w-full justify-center py-4 text-sm font-extrabold rounded-2xl flex items-center gap-2 text-decoration-none"
+              className="bg-[#25D366] hover:bg-[#1EBE5B] text-white w-full justify-center py-4 text-sm font-extrabold rounded-2xl flex items-center gap-2 text-decoration-none shadow-lg shadow-[#25D366]/30 transition-transform hover:scale-[1.02]"
             >
               <MessageCircle className="w-5 h-5 fill-white" />
               <span>Confirm Booking via WhatsApp Now 💬</span>
             </a>
 
             <p className="text-xs text-slate-400 italic">
-              We will confirm your booking via WhatsApp shortly.
+              Clicking will open WhatsApp to confirm your stay directly with Le Villa.
             </p>
           </div>
         </div>
@@ -149,7 +184,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Enter your full name"
-                    className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#1C4628] focus:border-[#1E5631] focus:outline-none"
+                    className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#164E27] focus:border-[#1E5631] focus:outline-none"
                   />
                 </div>
 
@@ -161,7 +196,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="Enter your phone number"
-                    className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#1C4628] focus:border-[#1E5631] focus:outline-none"
+                    className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#164E27] focus:border-[#1E5631] focus:outline-none"
                   />
                 </div>
               </div>
@@ -175,7 +210,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your email"
-                    className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#1C4628] focus:border-[#1E5631] focus:outline-none"
+                    className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#164E27] focus:border-[#1E5631] focus:outline-none"
                   />
                 </div>
 
@@ -184,7 +219,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   <select
                     value={guestsCount}
                     onChange={(e) => setGuestsCount(Number(e.target.value))}
-                    className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#1C4628] focus:border-[#1E5631] focus:outline-none font-semibold"
+                    className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#164E27] focus:border-[#1E5631] focus:outline-none font-semibold"
                   >
                     {Array.from({ length: villa.maxGuests }, (_, i) => i + 1).map((n) => (
                       <option key={n} value={n}>
@@ -202,7 +237,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   value={specialRequests}
                   onChange={(e) => setSpecialRequests(e.target.value)}
                   placeholder="Any special request?"
-                  className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#1C4628] focus:border-[#1E5631] focus:outline-none resize-none"
+                  className="w-full bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#164E27] focus:border-[#1E5631] focus:outline-none resize-none"
                 />
               </div>
 
@@ -211,8 +246,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
             {/* Right Side Column: Booking Summary Card */}
             <div className="space-y-4">
-              <div className="bg-[#122D1C] p-5 rounded-2xl border border-[#1C4628] space-y-4">
-                <h4 className="font-bold text-sm text-white border-b border-[#1C4628] pb-3">
+              <div className="bg-[#122D1C] p-5 rounded-2xl border border-[#164E27] space-y-4">
+                <h4 className="font-bold text-sm text-white border-b border-[#164E27] pb-3">
                   Booking Summary
                 </h4>
 
@@ -238,7 +273,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     <strong className="text-white">3 Nights</strong>
                   </div>
 
-                  <div className="pt-3 border-t border-[#1C4628] flex justify-between items-center text-sm font-bold">
+                  <div className="pt-3 border-t border-[#164E27] flex justify-between items-center text-sm font-bold">
                     <span className="text-white">Total</span>
                     <span className="text-emerald-400 text-base font-extrabold">₹{totalAmount.toLocaleString('en-IN')}</span>
                   </div>
@@ -246,17 +281,25 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </div>
 
               <div className="space-y-2">
+                <a
+                  href={whatsappDirectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    handleCreateBooking();
+                  }}
+                  className="bg-[#25D366] hover:bg-[#1EBE5B] text-white w-full justify-center py-3.5 text-xs font-extrabold rounded-xl flex items-center gap-2 text-decoration-none shadow-md shadow-[#25D366]/20 transition-transform hover:scale-[1.02]"
+                >
+                  <MessageCircle className="w-4 h-4 fill-white" />
+                  <span>Book Now via WhatsApp 💬</span>
+                </a>
+
                 <button
                   type="submit"
-                  className="btn-[#1E5631] w-full justify-center py-3.5 text-xs font-extrabold rounded-xl"
+                  className="w-full bg-[#1E5631] hover:bg-[#164E27] text-white justify-center py-3 text-xs font-bold rounded-xl transition-colors"
                 >
                   Submit Booking Request
                 </button>
-
-                <p className="text-[11px] text-slate-400 text-center flex items-center justify-center gap-1 mt-1">
-                  <span>We will confirm your booking via WhatsApp shortly.</span>
-                  <MessageCircle className="w-3.5 h-3.5 text-[#25D366] fill-[#25D366]" />
-                </p>
               </div>
             </div>
           </div>

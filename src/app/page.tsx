@@ -66,12 +66,12 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#F8FAF8] text-[#1C2E24] selection:bg-[#1E5631] selection:text-white font-sans">
-      {/* Top Next.js Premium Showcase Switcher */}
+      {/* Top Banner Bar - Cleaned without raw number text */}
       <div className="bg-[#1E5631] text-white text-xs px-4 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 z-50 relative shadow-md">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-emerald-300 animate-pulse" />
           <span className="font-bold tracking-wide">
-            Le Villa — WhatsApp Reservations (+91 9321923550) — Next.js 15
+            Le Villa — Luxury Nature Resort & Private Stays
           </span>
         </div>
 
@@ -113,7 +113,7 @@ export default function HomePage() {
         setActiveView={(v) => setActiveView(v)}
       />
 
-      {/* RENDER MODE 1: FULL SHOWCASE PRESENTATION (EXACT MATCH TO USER REFERENCE IMAGE) */}
+      {/* RENDER MODE 1: FULL SHOWCASE PRESENTATION */}
       {activeView === 'full-showcase' && (
         <div className="max-w-[1550px] mx-auto p-4 sm:p-6 lg:p-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
