@@ -2,7 +2,7 @@ import type { Booking } from '../types';
 import { RESORT_CONFIG } from '../data/seedData';
 
 /**
- * Generate and download CSV report for bookings
+ * Generate and download CSV report for bookings (No price columns)
  */
 export const exportBookingsToCSV = (bookings: Booking[], monthName: string, year: number): void => {
   if (!bookings || bookings.length === 0) {
@@ -12,7 +12,6 @@ export const exportBookingsToCSV = (bookings: Booking[], monthName: string, year
 
   const headers = [
     'Booking ID',
-    'Villa Name',
     'Customer Name',
     'Phone',
     'Email',
@@ -20,16 +19,13 @@ export const exportBookingsToCSV = (bookings: Booking[], monthName: string, year
     'Check Out',
     'Total Nights',
     'Guests',
-    'Base Amount (INR)',
-    'Tax (INR)',
-    'Total Amount (INR)',
+    'Special Request',
     'Status',
     'Created At',
   ];
 
   const rows = bookings.map((b) => [
     b.id,
-    `"${b.villaName}"`,
     `"${b.customer.name}"`,
     `"${b.customer.phone}"`,
     `"${b.customer.email}"`,
@@ -37,9 +33,7 @@ export const exportBookingsToCSV = (bookings: Booking[], monthName: string, year
     b.checkOutDate,
     b.totalNights,
     b.customer.guestsCount,
-    b.baseAmount,
-    b.taxAmount,
-    b.totalAmount,
+    `"${b.customer.specialRequests || 'None'}"`,
     b.status.toUpperCase(),
     `"${b.createdAt}"`,
   ]);
@@ -57,18 +51,14 @@ export const exportBookingsToCSV = (bookings: Booking[], monthName: string, year
 };
 
 /**
- * Opens a printable PDF ledger report window for resort management
+ * Opens a printable PDF report window for resort management
  */
 export const openPrintablePDFReport = (bookings: Booking[], monthName: string, year: number): void => {
   const printWindow = window.open('', '_blank');
   if (!printWindow) {
-    alert('Pop-up blocked. Please allow pop-ups to open the ledger report.');
+    alert('Pop-up blocked. Please allow pop-ups to open the report.');
     return;
   }
-
-  const totalRevenue = bookings
-    .filter((b) => b.status === 'confirmed' || b.status === 'completed')
-    .reduce((sum, b) => sum + b.totalAmount, 0);
 
   const html = `
     <!DOCTYPE html>
@@ -95,32 +85,31 @@ export const openPrintablePDFReport = (bookings: Booking[], monthName: string, y
         </style>
       </head>
       <body>
-        <div className="no-print" style="margin-bottom: 20px; text-align: right;">
+        <div class="no-print" style="margin-bottom: 20px; text-align: right;">
           <button onclick="window.print()" style="background: #1E5631; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold;">Print Ledger / Save as PDF</button>
         </div>
 
         <div class="header">
           <h1>Le Villa</h1>
-          <p>Monthly Booking & Financial Ledger Report - ${monthName} ${year}</p>
+          <p>Monthly Booking Request & Reservations Ledger - ${monthName} ${year}</p>
         </div>
 
         <div class="meta">
-          <div><strong>Contact:</strong> ${RESORT_CONFIG.phone} | ${RESORT_CONFIG.email}</div>
+          <div><strong>WhatsApp Manager:</strong> ${RESORT_CONFIG.whatsappNumber} | ${RESORT_CONFIG.email}</div>
           <div><strong>Generated:</strong> ${new Date().toLocaleDateString('en-IN')}</div>
         </div>
 
         <table>
           <thead>
             <tr>
-              <th>ID</th>
+              <th>Booking ID</th>
               <th>Customer</th>
-              <th>Villa</th>
+              <th>Phone</th>
               <th>Check-in</th>
               <th>Check-out</th>
               <th>Nights</th>
               <th>Guests</th>
               <th>Status</th>
-              <th style="text-align: right;">Amount (INR)</th>
             </tr>
           </thead>
           <tbody>
@@ -129,18 +118,17 @@ export const openPrintablePDFReport = (bookings: Booking[], monthName: string, y
                 (b) => `
               <tr>
                 <td><strong>${b.id}</strong></td>
-                <td>${b.customer.name}<br><small style="color:#5A6E62">${b.customer.phone}</small></td>
-                <td>${b.villaName}</td>
+                <td>${b.customer.name}<br><small style="color:#5A6E62">${b.customer.email}</small></td>
+                <td><strong>${b.customer.phone}</strong></td>
                 <td>${b.checkInDate}</td>
                 <td>${b.checkOutDate}</td>
                 <td>${b.totalNights}</td>
                 <td>${b.customer.guestsCount}</td>
                 <td>
                   <span class="status ${b.status === 'confirmed' ? 'status-confirmed' : 'status-pending'}">
-                    ${b.status.replace('_', ' ').toUpperCase()}
+                    ${b.status.toUpperCase()}
                   </span>
                 </td>
-                <td style="text-align: right; font-weight: bold;">₹${b.totalAmount.toLocaleString('en-IN')}</td>
               </tr>
             `
               )
@@ -149,8 +137,8 @@ export const openPrintablePDFReport = (bookings: Booking[], monthName: string, y
         </table>
 
         <div class="summary">
-          <p><strong>Total Bookings Count:</strong> ${bookings.length}</p>
-          <p style="font-size: 16px; color: #1E5631;"><strong>Total Confirmed Revenue: ₹${totalRevenue.toLocaleString('en-IN')}</strong></p>
+          <p><strong>Total Requests Recorded:</strong> ${bookings.length}</p>
+          <p style="font-size: 15px; color: #1E5631;"><strong>Confirmed Reservations: ${bookings.filter(b => b.status === 'confirmed').length}</strong></p>
         </div>
       </body>
     </html>

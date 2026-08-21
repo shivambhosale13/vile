@@ -14,24 +14,20 @@ import { BookingModal } from './components/booking/BookingModal';
 import { BookingLookupModal } from './components/booking/BookingLookupModal';
 import { AdminLoginModal } from './components/admin/AdminLoginModal';
 import { AdminDashboard } from './components/admin/AdminDashboard';
-import { getVillas, initializeStorage } from './lib/storage';
-import type { Villa, Booking } from './types';
-import { LayoutGrid, Monitor } from 'lucide-react';
+import { initializeStorage, getSingleVilla } from './lib/storage';
+import type { SingleVilla } from './types';
+import { LayoutGrid, Monitor, Sparkles } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const [villas, setVillas] = useState<Villa[]>([]);
-  const [selectedVillaForDetails, setSelectedVillaForDetails] = useState<Villa | null>(null);
+  const [villa, setVilla] = useState<SingleVilla>(getSingleVilla());
 
-  // Active View mode: 'home', 'details', 'calendar', 'booking', 'admin', or 'full-showcase'
-  const [activeView, setActiveView] = useState<'home' | 'details' | 'calendar' | 'booking' | 'admin' | 'full-showcase'>('full-showcase');
+  const [activeView, setActiveView] = useState<
+    'home' | 'details' | 'calendar' | 'booking' | 'admin' | 'full-showcase'
+  >('full-showcase');
 
-  // Booking state
-  const [selectedVillaForBooking, setSelectedVillaForBooking] = useState<Villa | null>(null);
-  const [bookingCheckIn, setBookingCheckIn] = useState<string>('2026-06-15');
-  const [bookingCheckOut, setBookingCheckOut] = useState<string>('2026-06-18');
-  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+  const [bookingCheckIn, setBookingCheckIn] = useState<string>('2026-08-28');
+  const [bookingCheckOut, setBookingCheckOut] = useState<string>('2026-08-30');
 
-  // Modals state
   const [isLookupModalOpen, setIsLookupModalOpen] = useState(false);
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
@@ -39,55 +35,42 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     initializeStorage();
-    const fetchedVillas = getVillas();
-    setVillas(fetchedVillas);
-    if (fetchedVillas.length > 0) {
-      setSelectedVillaForBooking(fetchedVillas[0]);
-    }
+    setVilla(getSingleVilla());
   }, []);
 
-  const handleOpenVillaDetails = (villa: Villa) => {
-    setSelectedVillaForDetails(villa);
-    setActiveView('details');
-  };
-
-  const handleOpenVillaBooking = (villa?: Villa) => {
-    const target = villa || villas[0] || null;
-    setSelectedVillaForBooking(target);
-    setIsBookingModalOpen(true);
+  const handleOpenBooking = () => {
     setActiveView('booking');
   };
 
-  const currentVilla = selectedVillaForBooking || villas[0];
-
   return (
-    <div className="min-h-screen bg-[#F8FAF8] text-[#1C2E24] selection:bg-[#1E5631] selection:text-white font-sans-body">
-      {/* View Switcher Top Bar (Full Presentation Mode vs Interactive Site) */}
-      <div className="bg-[#0D1F13] text-white px-4 py-2 text-xs flex items-center justify-between border-b border-[#164E27]">
+    <div className="min-h-screen bg-[#F8FAF8] text-[#1C2E24] selection:bg-[#1E5631] selection:text-white font-sans">
+      <div className="bg-[#1E5631] text-white text-xs px-4 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 z-50 relative shadow-md">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-bold tracking-wide">Green Valley Villa UI/UX Showcase Mode</span>
+          <Sparkles className="w-4 h-4 text-emerald-300 animate-pulse" />
+          <span className="font-bold tracking-wide">
+            Le Villa — Vacation Estate & Private Stay
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveView('full-showcase')}
-            className={`px-3 py-1 rounded-lg font-semibold flex items-center gap-1.5 transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
               activeView === 'full-showcase'
-                ? 'bg-[#1E5631] text-white shadow-md'
-                : 'bg-white/10 text-slate-300 hover:text-white'
+                ? 'bg-white text-[#1E5631] shadow-md'
+                : 'bg-white/10 text-white hover:bg-white/20'
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            <span>Reference Layout Showcase (2 Columns)</span>
+            <span>2-Column Mockup Presentation</span>
           </button>
 
           <button
             onClick={() => setActiveView('home')}
-            className={`px-3 py-1 rounded-lg font-semibold flex items-center gap-1.5 transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
               activeView === 'home'
-                ? 'bg-[#1E5631] text-white shadow-md'
-                : 'bg-white/10 text-slate-300 hover:text-white'
+                ? 'bg-white text-[#1E5631] shadow-md'
+                : 'bg-white/10 text-white hover:bg-white/20'
             }`}
           >
             <Monitor className="w-3.5 h-3.5" />
@@ -96,36 +79,31 @@ export const App: React.FC = () => {
         </div>
       </div>
 
-      {/* Navigation Header */}
       <Navbar
         onOpenBookingLookup={() => setIsLookupModalOpen(true)}
         onOpenAdminModal={() => setIsAdminModalOpen(true)}
-        onSelectVillaForBooking={() => handleOpenVillaBooking()}
+        onSelectVillaForBooking={handleOpenBooking}
         isAdminLoggedIn={isAdminLoggedIn}
         onOpenAdminPanel={() => setIsAdminDashboardOpen(true)}
         activeView={activeView === 'full-showcase' ? 'home' : activeView}
         setActiveView={(v) => setActiveView(v)}
       />
 
-      {/* RENDER MODE 1: FULL SHOWCASE PRESENTATION (EXACT MATCH TO REFERENCE IMAGE) */}
       {activeView === 'full-showcase' && (
-        <div className="max-w-[1500px] mx-auto p-4 sm:p-6 lg:p-8">
+        <div className="max-w-[1550px] mx-auto p-4 sm:p-6 lg:p-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* LEFT COLUMN: Homepage Layout */}
             <div className="lg:col-span-7 space-y-12 bg-white p-4 sm:p-6 rounded-[2.5rem] border border-[#E2E8E4] shadow-xl">
               <HeroSection
-                villas={villas}
-                onExploreVillas={() => {
-                  const elem = document.getElementById('villas');
+                onExploreVilla={() => {
+                  const elem = document.getElementById('villa');
                   elem?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 onCheckAvailability={() => setActiveView('calendar')}
               />
               <AboutSection />
               <VillaGrid
-                villas={villas}
-                onSelectVillaForDetails={handleOpenVillaDetails}
-                onSelectVillaForBooking={handleOpenVillaBooking}
+                onCheckAvailability={() => setActiveView('calendar')}
+                onSelectVillaForBooking={handleOpenBooking}
               />
               <WhyChooseUs />
               <FacilitiesSection />
@@ -137,24 +115,15 @@ export const App: React.FC = () => {
               />
             </div>
 
-            {/* RIGHT COLUMN: Dedicated UI/UX Screens Stack */}
             <div className="lg:col-span-5 space-y-8 sticky top-24">
-              {/* 1. Villa Detail Page Screen */}
-              {currentVilla && (
-                <VillaDetailModal
-                  villa={currentVilla}
-                  onClose={() => {}}
-                  onProceedToBooking={(v) => {
-                    setSelectedVillaForBooking(v);
-                    setActiveView('booking');
-                  }}
-                  isInlineView={true}
-                />
-              )}
+              <VillaDetailModal
+                villa={villa}
+                onClose={() => {}}
+                onProceedToBooking={handleOpenBooking}
+                isInlineView={true}
+              />
 
-              {/* 2. Availability Calendar Screen */}
               <AvailabilityCalendar
-                villaId={currentVilla?.id || 'gvv-valley-view'}
                 selectedCheckIn={bookingCheckIn}
                 selectedCheckOut={bookingCheckOut}
                 onSelectDates={(inD, outD) => {
@@ -164,18 +133,13 @@ export const App: React.FC = () => {
                 isInlineView={true}
               />
 
-              {/* 3. Booking Form Screen */}
-              {currentVilla && (
-                <BookingModal
-                  villa={currentVilla}
-                  initialCheckIn={bookingCheckIn}
-                  initialCheckOut={bookingCheckOut}
-                  onClose={() => {}}
-                  isInlineView={true}
-                />
-              )}
+              <BookingModal
+                initialCheckIn={bookingCheckIn}
+                initialCheckOut={bookingCheckOut}
+                onClose={() => {}}
+                isInlineView={true}
+              />
 
-              {/* 4. Admin Dashboard Screen */}
               <AdminDashboard
                 onClose={() => {}}
                 onLogout={() => setIsAdminLoggedIn(false)}
@@ -186,24 +150,21 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* RENDER MODE 2: INTERACTIVE SINGLE PAGE / VIEW SELECTION */}
       {activeView !== 'full-showcase' && (
         <main>
           {activeView === 'home' && (
             <>
               <HeroSection
-                villas={villas}
-                onExploreVillas={() => {
-                  const elem = document.getElementById('villas');
+                onExploreVilla={() => {
+                  const elem = document.getElementById('villa');
                   elem?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 onCheckAvailability={() => setActiveView('calendar')}
               />
               <AboutSection />
               <VillaGrid
-                villas={villas}
-                onSelectVillaForDetails={handleOpenVillaDetails}
-                onSelectVillaForBooking={handleOpenVillaBooking}
+                onCheckAvailability={() => setActiveView('calendar')}
+                onSelectVillaForBooking={handleOpenBooking}
               />
               <WhyChooseUs />
               <FacilitiesSection />
@@ -212,15 +173,12 @@ export const App: React.FC = () => {
             </>
           )}
 
-          {activeView === 'details' && currentVilla && (
+          {activeView === 'details' && (
             <div className="max-w-4xl mx-auto p-6">
               <VillaDetailModal
-                villa={currentVilla}
+                villa={villa}
                 onClose={() => setActiveView('home')}
-                onProceedToBooking={(v) => {
-                  setSelectedVillaForBooking(v);
-                  setActiveView('booking');
-                }}
+                onProceedToBooking={handleOpenBooking}
                 isInlineView={true}
               />
             </div>
@@ -229,7 +187,6 @@ export const App: React.FC = () => {
           {activeView === 'calendar' && (
             <div className="max-w-4xl mx-auto p-6">
               <AvailabilityCalendar
-                villaId={currentVilla?.id || 'gvv-valley-view'}
                 selectedCheckIn={bookingCheckIn}
                 selectedCheckOut={bookingCheckOut}
                 onSelectDates={(inD, outD) => {
@@ -242,10 +199,9 @@ export const App: React.FC = () => {
             </div>
           )}
 
-          {activeView === 'booking' && currentVilla && (
-            <div className="max-w-4xl mx-auto p-6">
+          {activeView === 'booking' && (
+            <div className="max-w-3xl mx-auto p-6">
               <BookingModal
-                villa={currentVilla}
                 initialCheckIn={bookingCheckIn}
                 initialCheckOut={bookingCheckOut}
                 onClose={() => setActiveView('home')}
@@ -274,12 +230,10 @@ export const App: React.FC = () => {
         </main>
       )}
 
-      {/* Booking Lookup Modal */}
       {isLookupModalOpen && (
         <BookingLookupModal onClose={() => setIsLookupModalOpen(false)} />
       )}
 
-      {/* Admin Login Gate Modal */}
       {isAdminModalOpen && (
         <AdminLoginModal
           onClose={() => setIsAdminModalOpen(false)}
@@ -290,7 +244,6 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Admin Dashboard Popup Modal */}
       {isAdminDashboardOpen && (
         <AdminDashboard
           onClose={() => setIsAdminDashboardOpen(false)}

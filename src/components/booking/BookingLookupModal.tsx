@@ -2,9 +2,7 @@
 
 import React, { useState } from 'react';
 import type { Booking } from '@/types';
-import { getBookingByIdOrPhone } from '@/lib/storage';
-import { generateWhatsAppLink } from '@/lib/whatsapp';
-import { RESORT_CONFIG } from '@/data/seedData';
+import { getBookingByIdOrPhone, getWhatsAppDirectLink } from '@/lib/storage';
 import { X, Search, Calendar, Users, Home, Phone, AlertCircle, MessageCircle } from 'lucide-react';
 
 interface BookingLookupModalProps {
@@ -32,7 +30,7 @@ export const BookingLookupModal: React.FC<BookingLookupModalProps> = ({ onClose 
         <div className="bg-[#1E5631] px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Search className="w-5 h-5 text-emerald-300" />
-            <h3 className="font-serif-heading font-bold text-base text-white">Check Booking Status</h3>
+            <h3 className="font-serif-heading font-bold text-base text-white">Check Booking Request</h3>
           </div>
           <button onClick={onClose} className="text-white hover:text-emerald-200">
             <X className="w-5 h-5" />
@@ -42,17 +40,17 @@ export const BookingLookupModal: React.FC<BookingLookupModalProps> = ({ onClose 
         <div className="p-6 space-y-6">
           <form onSubmit={handleSearch} className="space-y-3">
             <label className="text-xs text-slate-300 font-semibold block">
-              Enter Booking Ref ID (e.g. GVV001) or Mobile Phone Number:
+              Enter Booking ID (e.g. LV1024) or Mobile Phone Number:
             </label>
             <div className="flex items-center gap-2">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="GVV001 or 9820012345"
+                placeholder="LV1024 or +91 9820012345"
                 className="flex-1 bg-[#122D1C] text-white text-xs p-3 rounded-xl border border-[#1C4628] focus:border-[#1E5631] focus:outline-none"
               />
-              <button type="submit" className="btn-[#1E5631] text-xs font-bold py-3 px-4 rounded-xl">
+              <button type="submit" className="bg-[#1E5631] hover:bg-[#164E27] text-white text-xs font-bold py-3 px-4 rounded-xl">
                 Search
               </button>
             </div>
@@ -75,7 +73,7 @@ export const BookingLookupModal: React.FC<BookingLookupModalProps> = ({ onClose 
                             : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                         }`}
                       >
-                        {foundBooking.status.replace('_', ' ')}
+                        {foundBooking.status}
                       </span>
                     </div>
                   </div>
@@ -83,7 +81,7 @@ export const BookingLookupModal: React.FC<BookingLookupModalProps> = ({ onClose 
                   <div className="space-y-2 text-xs text-slate-300">
                     <div className="flex items-center gap-2">
                       <Home className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>{foundBooking.villaName}</span>
+                      <span>Le Villa Vacation Property</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Calendar className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -99,22 +97,14 @@ export const BookingLookupModal: React.FC<BookingLookupModalProps> = ({ onClose 
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-[#1C4628] flex items-center justify-between text-sm">
-                    <span className="text-slate-400">Total Amount:</span>
-                    <strong className="text-emerald-400 font-extrabold">₹{foundBooking.totalAmount.toLocaleString('en-IN')}</strong>
-                  </div>
-
                   <a
-                    href={generateWhatsAppLink(
-                      RESORT_CONFIG.whatsappNumber,
-                      `Hello, I want to check the status of my Booking ID: ${foundBooking.id}`
-                    )}
+                    href={getWhatsAppDirectLink(foundBooking)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-[#1E5631] w-full justify-center py-3 text-xs font-bold rounded-xl flex items-center gap-2 text-decoration-none"
+                    className="bg-[#25D366] hover:bg-[#1EBE5B] text-white w-full justify-center py-3 text-xs font-bold rounded-xl flex items-center gap-2 text-decoration-none shadow-md"
                   >
-                    <MessageCircle className="w-4 h-4 fill-white" />
-                    <span>Inquire via WhatsApp</span>
+                    <MessageCircle className="w-4 h-4 fill-white text-[#25D366]" />
+                    <span>Chat with Manager on WhatsApp 💬</span>
                   </a>
                 </div>
               ) : (

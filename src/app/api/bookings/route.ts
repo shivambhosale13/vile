@@ -9,18 +9,17 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { villaId, customer, checkInDate, checkOutDate } = body;
+    const { customer, checkInDate, checkOutDate } = body;
 
-    if (!villaId || !customer || !customer.name || !customer.phone || !checkInDate || !checkOutDate) {
+    if (!customer || !customer.name || !customer.phone || !checkInDate || !checkOutDate) {
       return NextResponse.json(
-        { success: false, error: 'Missing required booking fields (villaId, name, phone, dates).' },
+        { success: false, error: 'Missing required booking fields (name, phone, dates).' },
         { status: 400 }
       );
     }
 
-    // Step 1: Save booking in DB with status = 'pending_payment'
+    // Step 1: Save booking in DB with status = 'pending'
     const result = createBooking({
-      villaId,
       customer: {
         ...customer,
         whatsappOptIn: customer.whatsappOptIn ?? true,
@@ -35,7 +34,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: 'Booking request received. Status set to pending admin confirmation.',
+      message: 'Booking request received. Status set to pending manager review.',
       booking: result.booking,
     });
   } catch (err: any) {

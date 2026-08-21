@@ -16,24 +16,21 @@ import { BookingModal } from '@/components/booking/BookingModal';
 import { BookingLookupModal } from '@/components/booking/BookingLookupModal';
 import { AdminLoginModal } from '@/components/admin/AdminLoginModal';
 import { AdminDashboard } from '@/components/admin/AdminDashboard';
-import { getVillas, initializeStorage } from '@/lib/storage';
-import type { Villa } from '@/types';
+import { initializeStorage, getSingleVilla } from '@/lib/storage';
+import type { SingleVilla } from '@/types';
 import { LayoutGrid, Monitor, Sparkles } from 'lucide-react';
 
 export default function HomePage() {
-  const [villas, setVillas] = useState<Villa[]>([]);
-  const [selectedVillaForDetails, setSelectedVillaForDetails] = useState<Villa | null>(null);
+  const [villa, setVilla] = useState<SingleVilla>(getSingleVilla());
 
-  // Active View mode: 'full-showcase' (matching 2-column reference layout) or 'home' / 'details' / 'calendar' / 'booking' / 'admin'
+  // Active View mode: 'full-showcase' (2-column mockup presentation) or 'home' / 'details' / 'calendar' / 'booking' / 'admin'
   const [activeView, setActiveView] = useState<
     'home' | 'details' | 'calendar' | 'booking' | 'admin' | 'full-showcase'
   >('full-showcase');
 
   // Booking state
-  const [selectedVillaForBooking, setSelectedVillaForBooking] = useState<Villa | null>(null);
-  const [bookingCheckIn, setBookingCheckIn] = useState<string>('2026-06-15');
-  const [bookingCheckOut, setBookingCheckOut] = useState<string>('2026-06-18');
-  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+  const [bookingCheckIn, setBookingCheckIn] = useState<string>('2026-08-28');
+  const [bookingCheckOut, setBookingCheckOut] = useState<string>('2026-08-30');
 
   // Modals state
   const [isLookupModalOpen, setIsLookupModalOpen] = useState(false);
@@ -43,35 +40,21 @@ export default function HomePage() {
 
   useEffect(() => {
     initializeStorage();
-    const fetchedVillas = getVillas();
-    setVillas(fetchedVillas);
-    if (fetchedVillas.length > 0) {
-      setSelectedVillaForBooking(fetchedVillas[0]);
-    }
+    setVilla(getSingleVilla());
   }, []);
 
-  const handleOpenVillaDetails = (villa: Villa) => {
-    setSelectedVillaForDetails(villa);
-    setActiveView('details');
-  };
-
-  const handleOpenVillaBooking = (villa?: Villa) => {
-    const target = villa || villas[0] || null;
-    setSelectedVillaForBooking(target);
-    setIsBookingModalOpen(true);
+  const handleOpenBooking = () => {
     setActiveView('booking');
   };
 
-  const currentVilla = selectedVillaForBooking || villas[0];
-
   return (
     <div className="min-h-screen bg-[#F8FAF8] text-[#1C2E24] selection:bg-[#1E5631] selection:text-white font-sans">
-      {/* Top Banner Bar - Cleaned without raw number text */}
+      {/* Top Banner Bar */}
       <div className="bg-[#1E5631] text-white text-xs px-4 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 z-50 relative shadow-md">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-emerald-300 animate-pulse" />
           <span className="font-bold tracking-wide">
-            Le Villa — Luxury Nature Resort & Private Stays
+            Le Villa — Vacation Estate & Private Stay
           </span>
         </div>
 
@@ -106,7 +89,7 @@ export default function HomePage() {
       <Navbar
         onOpenBookingLookup={() => setIsLookupModalOpen(true)}
         onOpenAdminModal={() => setIsAdminModalOpen(true)}
-        onSelectVillaForBooking={() => handleOpenVillaBooking()}
+        onSelectVillaForBooking={handleOpenBooking}
         isAdminLoggedIn={isAdminLoggedIn}
         onOpenAdminPanel={() => setIsAdminDashboardOpen(true)}
         activeView={activeView === 'full-showcase' ? 'home' : activeView}
@@ -120,18 +103,16 @@ export default function HomePage() {
             {/* LEFT COLUMN: Homepage Layout */}
             <div className="lg:col-span-7 space-y-12 bg-white p-4 sm:p-6 rounded-[2.5rem] border border-[#E2E8E4] shadow-xl">
               <HeroSection
-                villas={villas}
-                onExploreVillas={() => {
-                  const elem = document.getElementById('villas');
+                onExploreVilla={() => {
+                  const elem = document.getElementById('villa');
                   elem?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 onCheckAvailability={() => setActiveView('calendar')}
               />
               <AboutSection />
               <VillaGrid
-                villas={villas}
-                onSelectVillaForDetails={handleOpenVillaDetails}
-                onSelectVillaForBooking={handleOpenVillaBooking}
+                onCheckAvailability={() => setActiveView('calendar')}
+                onSelectVillaForBooking={handleOpenBooking}
               />
               <WhyChooseUs />
               <FacilitiesSection />
@@ -145,22 +126,16 @@ export default function HomePage() {
 
             {/* RIGHT COLUMN: Dedicated UI/UX Screens Stack */}
             <div className="lg:col-span-5 space-y-8 sticky top-24">
-              {/* 1. Villa Detail Page Screen */}
-              {currentVilla && (
-                <VillaDetailModal
-                  villa={currentVilla}
-                  onClose={() => {}}
-                  onProceedToBooking={(v) => {
-                    setSelectedVillaForBooking(v);
-                    setActiveView('booking');
-                  }}
-                  isInlineView={true}
-                />
-              )}
+              {/* 1. Villa Details Screen */}
+              <VillaDetailModal
+                villa={villa}
+                onClose={() => {}}
+                onProceedToBooking={handleOpenBooking}
+                isInlineView={true}
+              />
 
               {/* 2. Availability Calendar Screen */}
               <AvailabilityCalendar
-                villaId={currentVilla?.id || 'levilla-supreme'}
                 selectedCheckIn={bookingCheckIn}
                 selectedCheckOut={bookingCheckOut}
                 onSelectDates={(inD, outD) => {
@@ -170,18 +145,15 @@ export default function HomePage() {
                 isInlineView={true}
               />
 
-              {/* 3. Booking Form Screen */}
-              {currentVilla && (
-                <BookingModal
-                  villa={currentVilla}
-                  initialCheckIn={bookingCheckIn}
-                  initialCheckOut={bookingCheckOut}
-                  onClose={() => {}}
-                  isInlineView={true}
-                />
-              )}
+              {/* 3. Booking Request Form Screen */}
+              <BookingModal
+                initialCheckIn={bookingCheckIn}
+                initialCheckOut={bookingCheckOut}
+                onClose={() => {}}
+                isInlineView={true}
+              />
 
-              {/* 4. Admin Dashboard Screen */}
+              {/* 4. Manager Admin Dashboard Screen */}
               <AdminDashboard
                 onClose={() => {}}
                 onLogout={() => setIsAdminLoggedIn(false)}
@@ -198,18 +170,16 @@ export default function HomePage() {
           {activeView === 'home' && (
             <>
               <HeroSection
-                villas={villas}
-                onExploreVillas={() => {
-                  const elem = document.getElementById('villas');
+                onExploreVilla={() => {
+                  const elem = document.getElementById('villa');
                   elem?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 onCheckAvailability={() => setActiveView('calendar')}
               />
               <AboutSection />
               <VillaGrid
-                villas={villas}
-                onSelectVillaForDetails={handleOpenVillaDetails}
-                onSelectVillaForBooking={handleOpenVillaBooking}
+                onCheckAvailability={() => setActiveView('calendar')}
+                onSelectVillaForBooking={handleOpenBooking}
               />
               <WhyChooseUs />
               <FacilitiesSection />
@@ -218,15 +188,12 @@ export default function HomePage() {
             </>
           )}
 
-          {activeView === 'details' && currentVilla && (
+          {activeView === 'details' && (
             <div className="max-w-4xl mx-auto p-6">
               <VillaDetailModal
-                villa={currentVilla}
+                villa={villa}
                 onClose={() => setActiveView('home')}
-                onProceedToBooking={(v) => {
-                  setSelectedVillaForBooking(v);
-                  setActiveView('booking');
-                }}
+                onProceedToBooking={handleOpenBooking}
                 isInlineView={true}
               />
             </div>
@@ -235,7 +202,6 @@ export default function HomePage() {
           {activeView === 'calendar' && (
             <div className="max-w-4xl mx-auto p-6">
               <AvailabilityCalendar
-                villaId={currentVilla?.id || 'levilla-supreme'}
                 selectedCheckIn={bookingCheckIn}
                 selectedCheckOut={bookingCheckOut}
                 onSelectDates={(inD, outD) => {
@@ -248,10 +214,9 @@ export default function HomePage() {
             </div>
           )}
 
-          {activeView === 'booking' && currentVilla && (
-            <div className="max-w-4xl mx-auto p-6">
+          {activeView === 'booking' && (
+            <div className="max-w-3xl mx-auto p-6">
               <BookingModal
-                villa={currentVilla}
                 initialCheckIn={bookingCheckIn}
                 initialCheckOut={bookingCheckOut}
                 onClose={() => setActiveView('home')}

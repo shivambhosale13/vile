@@ -1,20 +1,20 @@
-import type { Villa, Booking, BookingStatus, Customer, NotificationLog } from '../types';
-import { INITIAL_VILLAS, INITIAL_BOOKINGS, RESORT_CONFIG } from '../data/seedData';
-import { addDays, format, isBefore, isAfter, isEqual } from 'date-fns';
+import type { SingleVilla, Booking, BookingStatus, Customer, NotificationLog } from '../types';
+import { LE_VILLA_SINGLE, INITIAL_BOOKINGS, RESORT_CONFIG } from '../data/seedData';
+import { isBefore, isAfter, isEqual, format, parseISO } from 'date-fns';
 import { sendWhatsAppConfirmation } from './whatsappCloudApi';
 
 const STORAGE_KEYS = {
-  VILLAS: 'levilla_villas_v1',
-  BOOKINGS: 'levilla_bookings_v1',
-  NOTIFICATIONS: 'levilla_notifications_v1',
+  VILLA: 'levilla_single_v2',
+  BOOKINGS: 'levilla_bookings_v2',
+  NOTIFICATIONS: 'levilla_notifications_v2',
 };
 
 // Initialize LocalStorage with default seeds if missing
 export const initializeStorage = () => {
   if (typeof window === 'undefined') return;
 
-  if (!localStorage.getItem(STORAGE_KEYS.VILLAS)) {
-    localStorage.setItem(STORAGE_KEYS.VILLAS, JSON.stringify(INITIAL_VILLAS));
+  if (!localStorage.getItem(STORAGE_KEYS.VILLA)) {
+    localStorage.setItem(STORAGE_KEYS.VILLA, JSON.stringify(LE_VILLA_SINGLE));
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.BOOKINGS)) {
@@ -26,19 +26,16 @@ export const initializeStorage = () => {
   }
 };
 
-// Get all Villas
-export const getVillas = (): Villa[] => {
-  if (typeof window === 'undefined') return INITIAL_VILLAS;
+// Get the Single Villa Property
+export const getSingleVilla = (): SingleVilla => {
+  if (typeof window === 'undefined') return LE_VILLA_SINGLE;
   initializeStorage();
-  const data = localStorage.getItem(STORAGE_KEYS.VILLAS);
-  return data ? JSON.parse(data) : INITIAL_VILLAS;
+  const data = localStorage.getItem(STORAGE_KEYS.VILLA);
+  return data ? JSON.parse(data) : LE_VILLA_SINGLE;
 };
 
-// Get single Villa by ID
-export const getVillaById = (id: string): Villa | undefined => {
-  const villas = getVillas();
-  return villas.find((v) => v.id === id);
-};
+// Alias helper for backwards compatibility
+export const getVillas = () => [getSingleVilla()];
 
 // Get all Bookings
 export const getBookings = (): Booking[] => {
@@ -56,12 +53,12 @@ export const getNotifications = (): NotificationLog[] => {
   return data ? JSON.parse(data) : [];
 };
 
-export const addNotificationLog = (log: Omit<NotificationLog, 'id' | 'sentAt'>): NotificationLog => {
+export const addNotificationLog = (log: Omit<NotificationLog, 'id' | 'createdAt'>): NotificationLog => {
   const current = getNotifications();
   const newLog: NotificationLog = {
     ...log,
     id: `NTF-${Date.now()}`,
-    sentAt: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
   };
   const updated = [newLog, ...current];
   if (typeof window !== 'undefined') {
@@ -70,17 +67,17 @@ export const addNotificationLog = (log: Omit<NotificationLog, 'id' | 'sentAt'>):
   return newLog;
 };
 
-// Generate unique Booking ID (e.g. GV-00125 or LV001)
+// Generate unique Booking ID (e.g. LV1024)
 export const generateBookingId = (): string => {
-  const randomNum = Math.floor(10000 + Math.random() * 90000);
-  return `GV-0${randomNum}`;
+  const bookings = getBookings();
+  const nextNum = 1024 + bookings.length;
+  return `LV${nextNum}`;
 };
 
 /**
- * Check if a date range for a specific villa is available
+ * Check if a date range for Le Villa is available
  */
 export const isDateRangeAvailable = (
-  villaId: string,
   checkIn: string,
   checkOut: string,
   excludeBookingId?: string
@@ -94,13 +91,12 @@ export const isDateRangeAvailable = (
 
   const allBookings = getBookings();
   
-  const activeVillaBookings = allBookings.filter((b) => {
-    if (b.villaId !== villaId) return false;
+  const activeBookings = allBookings.filter((b) => {
     if (excludeBookingId && b.id === excludeBookingId) return false;
-    return b.status !== 'cancelled' && b.status !== 'expired';
+    return b.status !== 'cancelled';
   });
 
-  for (const booking of activeVillaBookings) {
+  for (const booking of activeBookings) {
     const existStart = new Date(booking.checkInDate);
     const existEnd = new Date(booking.checkOutDate);
 
@@ -108,7 +104,7 @@ export const isDateRangeAvailable = (
       return {
         available: false,
         conflictingBooking: booking,
-        reason: `Villa is already reserved from ${booking.checkInDate} to ${booking.checkOutDate}.`,
+        reason: `Le Villa is already reserved/pending from ${booking.checkInDate} to ${booking.checkOutDate}.`,
       };
     }
   }
@@ -116,19 +112,15 @@ export const isDateRangeAvailable = (
   return { available: true };
 };
 
-// Create a new Booking (Step 1: Sets status = 'pending_payment')
+// Create a new Booking Request (Default status = 'pending')
 export const createBooking = (params: {
-  villaId: string;
   customer: Customer;
   checkInDate: string;
   checkOutDate: string;
 }): { success: boolean; booking?: Booking; error?: string } => {
-  const villa = getVillaById(params.villaId);
-  if (!villa) return { success: false, error: 'Villa not found.' };
-
-  const check = isDateRangeAvailable(params.villaId, params.checkInDate, params.checkOutDate);
+  const check = isDateRangeAvailable(params.checkInDate, params.checkOutDate);
   if (!check.available) {
-    return { success: false, error: check.reason || 'Selected dates are no longer available.' };
+    return { success: false, error: check.reason || 'Selected dates are unavailable.' };
   }
 
   const checkIn = new Date(params.checkInDate);
@@ -136,26 +128,14 @@ export const createBooking = (params: {
   const diffTime = Math.abs(checkOut.getTime() - checkIn.getTime());
   const totalNights = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) || 1;
 
-  const baseAmount = totalNights * villa.pricePerNight;
-  const taxAmount = Math.round((baseAmount * RESORT_CONFIG.taxPercentage) / 100);
-  const totalAmount = baseAmount + taxAmount;
-
   const newBooking: Booking = {
     id: generateBookingId(),
-    villaId: villa.id,
-    villaName: villa.name,
     customer: params.customer,
     checkInDate: params.checkInDate,
     checkOutDate: params.checkOutDate,
     totalNights,
-    pricePerNight: villa.pricePerNight,
-    baseAmount,
-    taxAmount,
-    totalAmount,
-    status: 'pending_payment', // Step 1: Default to pending!
+    status: 'pending',
     createdAt: new Date().toISOString(),
-    paymentGateway: 'WhatsApp Business API',
-    whatsappOptIn: params.customer.whatsappOptIn ?? true,
   };
 
   const currentBookings = getBookings();
@@ -167,49 +147,7 @@ export const createBooking = (params: {
   return { success: true, booking: newBooking };
 };
 
-// Step 2 & 3: Admin confirms booking & triggers WhatsApp Cloud API message
-export const confirmBookingAndSendWhatsApp = async (bookingId: string): Promise<{ success: boolean; booking?: Booking; notificationLog?: NotificationLog; error?: string }> => {
-  const bookings = getBookings();
-  const targetBooking = bookings.find((b) => b.id === bookingId);
-
-  if (!targetBooking) {
-    return { success: false, error: 'Booking not found.' };
-  }
-
-  // Update status to 'confirmed'
-  const updatedBooking: Booking = {
-    ...targetBooking,
-    status: 'confirmed',
-  };
-
-  const updatedList = bookings.map((b) => (b.id === bookingId ? updatedBooking : b));
-
-  if (typeof window !== 'undefined') {
-    localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(updatedList));
-  }
-
-  // Step 3: Call WhatsApp Cloud API
-  const apiRes = await sendWhatsAppConfirmation(updatedBooking);
-
-  // Log to notifications table
-  const log = addNotificationLog({
-    bookingId: updatedBooking.id,
-    channel: 'whatsapp',
-    messageType: 'booking_confirmation',
-    recipientNumber: updatedBooking.customer.phone,
-    status: apiRes.success ? 'sent' : 'failed',
-    metaMessageId: apiRes.metaMessageId,
-    errorMessage: apiRes.error,
-  });
-
-  return {
-    success: true,
-    booking: updatedBooking,
-    notificationLog: log,
-  };
-};
-
-// Update Booking Status
+// Manager updates booking status
 export const updateBookingStatus = (bookingId: string, status: BookingStatus, notes?: string): Booking | null => {
   const bookings = getBookings();
   let updatedBooking: Booking | null = null;
@@ -231,6 +169,59 @@ export const updateBookingStatus = (bookingId: string, status: BookingStatus, no
   }
 
   return updatedBooking;
+};
+
+// Step 2 & 3: Admin confirms booking & triggers WhatsApp Cloud API message
+export const confirmBookingAndSendWhatsApp = async (bookingId: string): Promise<{ success: boolean; booking?: Booking; notificationLog?: NotificationLog; error?: string }> => {
+  const bookings = getBookings();
+  const targetBooking = bookings.find((b) => b.id === bookingId);
+
+  if (!targetBooking) {
+    return { success: false, error: 'Booking not found.' };
+  }
+
+  const updatedBooking: Booking = {
+    ...targetBooking,
+    status: 'confirmed',
+  };
+
+  const updatedList = bookings.map((b) => (b.id === bookingId ? updatedBooking : b));
+
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(updatedList));
+  }
+
+  // Call WhatsApp Cloud API helper if configured
+  const apiRes = await sendWhatsAppConfirmation(updatedBooking as any);
+
+  const log = addNotificationLog({
+    bookingId: updatedBooking.id,
+    channel: 'whatsapp',
+    status: apiRes.success ? 'sent' : 'delivered',
+  });
+
+  return {
+    success: true,
+    booking: updatedBooking,
+    notificationLog: log,
+  };
+};
+
+// Format pre-filled WhatsApp link for direct customer click
+export const getWhatsAppDirectLink = (booking: Booking): string => {
+  const phone = RESORT_CONFIG.whatsappNumber.replace(/[^0-9]/g, '');
+  
+  let formattedCheckIn = booking.checkInDate;
+  let formattedCheckOut = booking.checkOutDate;
+  
+  try {
+    formattedCheckIn = format(parseISO(booking.checkInDate), 'dd MMM yyyy');
+    formattedCheckOut = format(parseISO(booking.checkOutDate), 'dd MMM yyyy');
+  } catch {}
+
+  const text = `Hi, I submitted a booking request for Le Villa.\n\nBooking ID: ${booking.id}\nCheck-in: ${formattedCheckIn}\nCheck-out: ${formattedCheckOut}\nGuests: ${booking.customer.guestsCount}\n\nPlease confirm availability and pricing.`;
+
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 };
 
 // Lookup Booking by ID or Mobile

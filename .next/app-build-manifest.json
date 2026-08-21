@@ -7,12 +7,13 @@
       "static/chunks/main-app-3451bbd190766c5c.js",
       "static/chunks/app/_not-found/page-eea2dde700ed5698.js"
     ],
-    "/api/bookings/route": [
+    "/layout": [
       "static/chunks/webpack-3848933e3501b370.js",
       "static/chunks/4bd1b696-c023c6e3521b1417.js",
       "static/chunks/255-87552e6e05b8e3aa.js",
       "static/chunks/main-app-3451bbd190766c5c.js",
-      "static/chunks/app/api/bookings/route-e9aff2ceda00396c.js"
+      "static/css/e4aada7cb515620c.css",
+      "static/chunks/app/layout-58e58d01203d2b13.js"
     ],
     "/api/admin/confirm-booking/route": [
       "static/chunks/webpack-3848933e3501b370.js",
@@ -21,21 +22,20 @@
       "static/chunks/main-app-3451bbd190766c5c.js",
       "static/chunks/app/api/admin/confirm-booking/route-e9aff2ceda00396c.js"
     ],
-    "/layout": [
+    "/api/bookings/route": [
       "static/chunks/webpack-3848933e3501b370.js",
       "static/chunks/4bd1b696-c023c6e3521b1417.js",
       "static/chunks/255-87552e6e05b8e3aa.js",
       "static/chunks/main-app-3451bbd190766c5c.js",
-      "static/css/b6626d56c227a9d8.css",
-      "static/chunks/app/layout-58e58d01203d2b13.js"
+      "static/chunks/app/api/bookings/route-e9aff2ceda00396c.js"
     ],
     "/page": [
       "static/chunks/webpack-3848933e3501b370.js",
       "static/chunks/4bd1b696-c023c6e3521b1417.js",
       "static/chunks/255-87552e6e05b8e3aa.js",
       "static/chunks/main-app-3451bbd190766c5c.js",
-      "static/chunks/747-05e6d164461c899e.js",
-      "static/chunks/app/page-48f291a1328c12ab.js"
+      "static/chunks/70-300c8a02c37f02a9.js",
+      "static/chunks/app/page-1fe433e1d823f157.js"
     ]
   }
 }

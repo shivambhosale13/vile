@@ -1,42 +1,52 @@
--- PostgreSQL Database Schema for Le Villa Booking & WhatsApp Business API Integration
+-- Simplified PostgreSQL Schema for Le Villa Vacation Villa Booking System
 
--- 1. Bookings Table
-CREATE TABLE IF NOT EXISTS bookings (
+-- 1. Property Record (Single Villa)
+CREATE TABLE IF NOT EXISTS villa (
     id VARCHAR(50) PRIMARY KEY,
-    villa_id VARCHAR(100) NOT NULL,
-    villa_name VARCHAR(255) NOT NULL,
-    guest_name VARCHAR(255) NOT NULL,
-    guest_phone VARCHAR(50) NOT NULL,
-    guest_email VARCHAR(255) NOT NULL,
-    guests_count INT NOT NULL DEFAULT 1,
-    special_requests TEXT,
-    check_in_date DATE NOT NULL,
-    check_out_date DATE NOT NULL,
-    total_nights INT NOT NULL DEFAULT 1,
-    price_per_night NUMERIC(10, 2) NOT NULL,
-    base_amount NUMERIC(10, 2) NOT NULL,
-    tax_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
-    total_amount NUMERIC(10, 2) NOT NULL,
-    status VARCHAR(50) NOT NULL DEFAULT 'pending_payment', -- pending_payment, confirmed, completed, cancelled
-    whatsapp_opt_in BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    name VARCHAR(255) NOT NULL DEFAULT 'Le Villa',
+    description TEXT,
+    location VARCHAR(255)
 );
 
--- 2. WhatsApp Notifications Log Table
+-- 2. Villa Images Table
+CREATE TABLE IF NOT EXISTS villa_images (
+    id VARCHAR(50) PRIMARY KEY,
+    villa_id VARCHAR(50) REFERENCES villa(id) ON DELETE CASCADE,
+    image_url TEXT NOT NULL,
+    sort_order INT DEFAULT 0
+);
+
+-- 3. Customers Table
+CREATE TABLE IF NOT EXISTS customers (
+    id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    phone VARCHAR(50) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 4. Bookings Table (No pricing required; Manager handles pricing via WhatsApp)
+CREATE TABLE IF NOT EXISTS bookings (
+    id VARCHAR(50) PRIMARY KEY,
+    booking_number VARCHAR(50) NOT NULL,
+    customer_id VARCHAR(50) REFERENCES customers(id) ON DELETE CASCADE,
+    check_in DATE NOT NULL,
+    check_out DATE NOT NULL,
+    guests INT NOT NULL DEFAULT 1,
+    special_request TEXT,
+    status VARCHAR(50) NOT NULL DEFAULT 'pending', -- pending, confirmed, cancelled, completed
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 5. Notifications Log Table
 CREATE TABLE IF NOT EXISTS notifications (
     id SERIAL PRIMARY KEY,
     booking_id VARCHAR(50) REFERENCES bookings(id) ON DELETE CASCADE,
     channel VARCHAR(50) NOT NULL DEFAULT 'whatsapp',
-    message_type VARCHAR(100) NOT NULL, -- e.g. booking_confirmation, booking_pending_alert
-    recipient_number VARCHAR(50) NOT NULL,
-    status VARCHAR(50) NOT NULL DEFAULT 'sent', -- sent, delivered, failed
-    meta_message_id VARCHAR(255),
-    error_message TEXT,
-    sent_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    status VARCHAR(50) NOT NULL DEFAULT 'sent',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- Index for faster phone & status queries
-CREATE INDEX IF NOT EXISTS idx_bookings_guest_phone ON bookings(guest_phone);
+-- Indexes
 CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings(status);
-CREATE INDEX IF NOT EXISTS idx_notifications_booking_id ON notifications(booking_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_dates ON bookings(check_in, check_out);
