@@ -1,0 +1,110 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* User Defined Exact Colors */
+  --text-primary: #172525;
+  --text-secondary: #5F6868;
+  --accent: #C89B5B;
+  --background: #FFFFFF;
+  --light-background: #F7F5F0;
+
+  /* Aliases for System */
+  --primary: #172525;
+  --primary-dark: #0D1616;
+  --primary-hover: #0E1818;
+  --primary-soft: #233535;
+
+  --accent-gold: #C89B5B;
+  --accent-gold-light: #FAF5EB;
+  --accent-gold-hover: #B58745;
+
+  --text-muted: #8E9B9C;
+  --text-light: #FFFFFF;
+
+  --bg-white: #FFFFFF;
+  --bg-cream: #F7F5F0;
+  --bg-card: #FFFFFF;
+
+  --border-light: #E7E3DC;
+  --border-focus: #C89B5B;
+
+  --shadow-sm: 0 2px 8px rgba(23, 37, 37, 0.05);
+  --shadow-md: 0 6px 20px rgba(23, 37, 37, 0.08);
+  --shadow-search: 0 10px 30px rgba(23, 37, 37, 0.1);
+  --shadow-card: 0 6px 24px rgba(23, 37, 37, 0.06);
+  --shadow-modal: 0 20px 60px rgba(23, 37, 37, 0.25);
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--background);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+button {
+  font-family: var(--font-sans);
+  cursor: pointer;
+  border: none;
+  background-color: #172525;
+  color: #FFFFFF;
+}
+
+input, select {
+  font-family: var(--font-sans);
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade {
+  animation: fadeIn 0.25s ease forwards;
+}
+
+.animate-slide {
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

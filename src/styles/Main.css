@@ -1,0 +1,610 @@
+.vile-main {
+  width: 100%;
+  overflow-x: hidden;
+  background-color: var(--background, #FFFFFF);
+}
+
+/* ==========================================================================
+   1. HERO SECTION
+   ========================================================================== */
+.vile-hero {
+  position: relative;
+  height: 490px;
+  background-image: url("../assets/MainVilla.png");
+  background-size: cover;
+  background-position: center right;
+  background-repeat: no-repeat;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(23, 37, 37, 0.88) 0%,
+    rgba(23, 37, 37, 0.65) 35%,
+    rgba(23, 37, 37, 0.2) 65%,
+    rgba(23, 37, 37, 0) 100%
+  );
+  z-index: 1;
+}
+
+.hero-container {
+  position: relative;
+  z-index: 2;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 40px;
+  width: 100%;
+}
+
+.hero-text-block {
+  max-width: 540px;
+  color: #FFFFFF;
+}
+
+.hero-main-title {
+  font-family: var(--font-serif, 'Playfair Display', serif);
+  font-size: 46px;
+  font-weight: 600;
+  line-height: 1.18;
+  color: #FFFFFF;
+  margin-bottom: 16px;
+  letter-spacing: -0.01em;
+}
+
+.hero-description {
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 26px;
+}
+
+/* Explore Villas Button */
+.btn-explore-villas {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  background-color: #172525 !important;
+  color: #FFFFFF !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  padding: 13px 26px !important;
+  border-radius: 6px !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(23, 37, 37, 0.35) !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+}
+
+.btn-explore-villas:hover {
+  background-color: #C89B5B !important;
+  color: #FFFFFF !important;
+  transform: translateX(2px) !important;
+  box-shadow: 0 6px 18px rgba(200, 155, 91, 0.45) !important;
+}
+
+/* ==========================================================================
+   2. FLOATING SEARCH BAR
+   ========================================================================== */
+.hero-search-wrapper {
+  position: absolute;
+  bottom: -36px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.search-pill-bar {
+  background-color: #FFFFFF;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(23, 37, 37, 0.1);
+  border: 1px solid var(--border-light, #E7E3DC);
+  padding: 12px 16px 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.search-bar-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.search-bar-item:hover {
+  background-color: var(--light-background, #F7F5F0);
+}
+
+.item-icon-wrapper {
+  color: #172525;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.item-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.item-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #172525;
+  line-height: 1.2;
+}
+
+.item-value {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: #5F6868;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.item-value.active-val {
+  color: #172525;
+  font-weight: 600;
+}
+
+.search-chevron {
+  font-size: 11px;
+  color: #8E9B9C;
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+.search-divider {
+  width: 1px;
+  height: 34px;
+  background-color: var(--border-light, #E7E3DC);
+  flex-shrink: 0;
+}
+
+.hidden-date-field {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  z-index: 2;
+}
+
+/* Dropdown Menu in Search */
+.search-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  min-width: 200px;
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-light, #E7E3DC);
+  border-radius: var(--radius-sm, 6px);
+  box-shadow: 0 6px 20px rgba(23, 37, 37, 0.08);
+  padding: 6px;
+  z-index: 100;
+}
+
+.dropdown-item {
+  padding: 8px 12px;
+  font-size: 13.5px;
+  color: #172525;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.dropdown-item:hover {
+  background-color: var(--light-background, #F7F5F0);
+  color: #C89B5B;
+}
+
+/* Search Villas Button */
+.btn-search-villas {
+  background-color: #172525 !important;
+  color: #FFFFFF !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  padding: 13px 28px !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(23, 37, 37, 0.25) !important;
+  transition: all 0.2s ease !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.btn-search-villas:hover {
+  background-color: #C89B5B !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 16px rgba(200, 155, 91, 0.4) !important;
+}
+
+/* ==========================================================================
+   3. MIDDLE SECTION: ABOUT US & FEATURED VILLA
+   ========================================================================== */
+.middle-content-section {
+  padding: 100px 40px 80px;
+  background-color: var(--background, #FFFFFF);
+}
+
+.middle-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 50px;
+  align-items: center;
+}
+
+.gold-subheading {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #C89B5B;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+/* Left Column: About Us */
+.about-us-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.about-main-heading {
+  font-family: var(--font-serif, 'Playfair Display', serif);
+  font-size: 32px;
+  font-weight: 600;
+  color: #172525;
+  margin-bottom: 16px;
+  letter-spacing: -0.01em;
+}
+
+.about-description {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #5F6868;
+  margin-bottom: 28px;
+}
+
+.trust-badge-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.trust-crest-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid #C89B5B;
+  color: #C89B5B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.trust-badge-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.trust-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #172525;
+}
+
+.avatar-stack {
+  display: flex;
+  align-items: center;
+}
+
+.avatar-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #FFFFFF;
+  margin-left: -6px;
+}
+
+.avatar-img:first-child {
+  margin-left: 0;
+}
+
+.avatar-more-count {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #172525;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #FFFFFF;
+  margin-left: -6px;
+}
+
+/* Right Column: Featured Villa */
+.featured-villa-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.featured-villa-card {
+  background-color: #FFFFFF;
+  border-radius: 16px;
+  border: 1px solid var(--border-light, #E7E3DC);
+  box-shadow: 0 4px 20px rgba(23, 37, 37, 0.05);
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.featured-villa-card:hover {
+  box-shadow: 0 8px 30px rgba(23, 37, 37, 0.08);
+}
+
+.featured-card-image-box {
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+}
+
+.featured-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.featured-card-content {
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.villa-card-title {
+  font-family: var(--font-serif, 'Playfair Display', serif);
+  font-size: 22px;
+  font-weight: 600;
+  color: #172525;
+}
+
+.villa-card-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #5F6868;
+  margin-top: 4px;
+  margin-bottom: 16px;
+}
+
+.card-loc-icon {
+  color: #C89B5B;
+  font-size: 12px;
+}
+
+.villa-card-specs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: #5F6868;
+  margin-bottom: 24px;
+}
+
+.spec-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.spec-badge svg {
+  color: #8E9B9C;
+  font-size: 11px;
+}
+
+.villa-card-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-light, #E7E3DC);
+}
+
+.villa-exclusive-badge {
+  font-size: 13px;
+  font-weight: 600;
+  color: #C89B5B;
+  letter-spacing: 0.02em;
+}
+
+/* View Details Button */
+.btn-view-details {
+  background-color: #172525 !important;
+  color: #FFFFFF !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  padding: 11px 24px !important;
+  border-radius: 6px !important;
+  border: none !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 8px rgba(23, 37, 37, 0.2) !important;
+  transition: all 0.2s ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.btn-view-details:hover {
+  background-color: #C89B5B !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(200, 155, 91, 0.4) !important;
+}
+
+/* ==========================================================================
+   4. BOTTOM SECTION: WHY BOOK WITH US
+   ========================================================================== */
+.why-book-section {
+  background-color: var(--light-background, #F7F5F0);
+  padding: 50px 40px 60px;
+}
+
+.why-book-container {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.why-book-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.why-book-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+}
+
+.why-feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.feature-icon-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid #DFC9A1;
+  background-color: #FAF5EB;
+  color: #C89B5B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.feature-text-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.feature-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #172525;
+  margin-bottom: 4px;
+}
+
+.feature-desc {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #5F6868;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (MEDIA QUERIES)
+   ========================================================================== */
+@media (max-width: 1100px) {
+  .middle-container {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .why-book-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+  }
+}
+
+@media (max-width: 860px) {
+  .vile-hero {
+    height: auto;
+    min-height: 420px;
+    padding: 60px 20px 80px;
+  }
+  .hero-main-title {
+    font-size: 36px;
+  }
+  .hero-search-wrapper {
+    position: relative;
+    bottom: auto;
+    margin-top: -30px;
+    padding: 0 16px;
+  }
+  .search-pill-bar {
+    flex-wrap: wrap;
+    border-radius: 12px;
+  }
+  .search-divider {
+    display: none;
+  }
+  .search-bar-item {
+    flex: 1 1 45%;
+    border: 1px solid var(--border-light, #E7E3DC);
+  }
+  .btn-search-villas {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+  .featured-villa-card {
+    grid-template-columns: 1fr;
+  }
+  .middle-content-section {
+    padding: 60px 20px;
+  }
+  .why-book-section {
+    padding: 40px 20px;
+  }
+  .why-book-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}

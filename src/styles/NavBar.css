@@ -1,0 +1,156 @@
+.vile-navbar {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background-color: var(--background);
+  border-bottom: 1px solid var(--border-light);
+  box-shadow: 0 1px 4px rgba(23, 37, 37, 0.03);
+}
+
+.navbar-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 16px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Logo */
+.vile-logo {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.vile-logo span {
+  color: var(--accent);
+}
+
+/* Desktop Navigation */
+.desktop-navigation {
+  display: flex;
+  align-items: center;
+}
+
+.nav-list {
+  display: flex;
+  list-style: none;
+  gap: 36px;
+  align-items: center;
+}
+
+.nav-item-link {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  padding: 6px 0;
+  position: relative;
+  transition: color var(--transition-fast);
+}
+
+.nav-item-link:hover {
+  color: var(--accent);
+}
+
+.nav-item-link.is-active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.nav-item-link.is-active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--text-primary);
+  border-radius: 2px;
+}
+
+/* Right Actions */
+.nav-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Book Now Navbar Button */
+.btn-book-now-nav {
+  background-color: var(--text-primary) !important;
+  color: #FFFFFF !important;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  box-shadow: 0 2px 6px rgba(23, 37, 37, 0.15);
+  transition: all var(--transition-fast);
+}
+
+.btn-book-now-nav:hover {
+  background-color: var(--accent) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(200, 155, 91, 0.35);
+}
+
+.btn-book-now-nav.full-width {
+  width: 100%;
+  padding: 12px;
+  font-size: 15px;
+}
+
+/* Mobile Toggle */
+.mobile-hamburger-btn {
+  display: none;
+  font-size: 22px;
+  color: var(--text-primary);
+  background: transparent;
+  padding: 4px;
+}
+
+.mobile-nav-menu {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .navbar-inner {
+    padding: 14px 20px;
+  }
+  .desktop-navigation {
+    display: none;
+  }
+  .mobile-hamburger-btn {
+    display: block;
+  }
+  .mobile-nav-menu {
+    display: block;
+    background-color: var(--background);
+    border-top: 1px solid var(--border-light);
+    padding: 18px 24px 24px;
+    box-shadow: var(--shadow-md);
+  }
+  .mobile-nav-menu ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .mobile-nav-menu a {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+    display: block;
+  }
+}
